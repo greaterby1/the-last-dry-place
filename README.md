@@ -1,0 +1,116 @@
+# The Last Dry Place
+
+An endless, solid, unreasonable building, and the last place it isn't raining.
+
+Open `index.html` in a browser. It is one self-contained file: no server or assets, and no network unless you play with friends.
+The flashlight casts real shadows, lights the dust in the air and bounces off what you point it at. Every room, texture, body and sound is generated in code. The echo is worked out from the shape and materials of the room you are standing in.
+
+To change it, edit `src/` and run `npm install && npm run build`.
+
+## What you are there to do
+
+It started raining red outside and did not stop. This building is the only dry place anyone has found. You are a pioneer: you start in the
+camp as the portal shuts behind you, among a few survey staff in protective suits who read their instruments and leave you to it.
+Go out, map the place, write down what lives there, and find rooms people could live in. If you die, the next pioneer comes through the same way.
+
+- **Q** raises your camera. Click for a picture, right-click to film (up to 45 seconds), scroll to zoom. A creature you photograph gets a page in your notebook.
+- **Hold R** to survey the room you are standing in: it is fit, or it is wet, not safe, too small, unlit or not level.
+- **M** is the map; scroll to zoom. It shows only rooms you have walked through and your recent trail, and it never changes, even when the building does.
+- **N** is your notebook. The game never tells you what anything is: you name it and write down what it does. It does not pause while you write. Pictures and film stay in your browser. The screen in the camp shows your totals.
+
+- **E** picks up chairs, stools, boxes, bins, plants, lamps and the like, and puts them down again (so does a click). Pile them in a doorway or
+  against a shut door: one chair buys a few seconds, a pile much longer. The strong ones get through soonest, and they make a noise about it.
+
+Nothing follows you into the camp. A few scouts in yellow suits walk the rooms around it. They only see what is in front of them: if that is something bad they yell and run for the camp, and the creatures hunt them like they hunt you.
+
+## The lie of the land
+
+The building is made of big areas, each a couple of minutes to walk straight across: offices, homes, a hotel, a school-like warren, archives, shops, shafts,
+blank white rooms, and the yellow rooms, with their half walls and carpeted slopes. The yellow always starts a short walk east of the camp.
+
+## Wrong places
+
+In some stretches, a dozen rooms or more at a time, the building has lost its place: furniture sunk into the walls and floor, one chair
+smeared across a room, everything on the ceiling, everything the wrong size, a wall of one sign, or nothing finished. Your job is to find
+them (your map has a pencilled circle or arrow, and so does the camp's screen) and hold R in enough of their rooms to put signs up. Some
+floors in them will not hold you. Step off when it says so, or come out somewhere else.
+
+## Playing with friends
+
+Choose **Play with friends** on the menu and send them the link or the code. They land in your building: same rooms, doors, creatures and jobs.
+**V** turns on your microphone and **T** types. Both fade with distance, shut doors muffle voices, and creatures can hear you talk.
+A friend's building is saved separately from your own. Up to eight people can join, though two to four will run best.
+
+There is no game server. Public Nostr relays introduce the browsers to each other, then everything goes directly between them, encrypted.
+That means the people you play with could work out your IP address, so only share the code with people you trust. Some strict networks (offices, schools,
+some phone networks) block direct connections; there is no fallback server for those.
+
+## Who else is in there
+
+All of them are rare, and rarer still near the camp. Screamers and stalkers only live ten rooms out or more. There are three peoples, and they do not get on.
+
+**Made by the building**, from what it thinks the rain did to people:
+
+- **The screaming ones** attack on sight, and the scream wakes any others nearby. Shut doors, tiny doors and ladders stop them, unless there is another way round. Real rain destroys them.
+- **The one that won't be looked at** clicks when it walks and leaves a dragged line with pinpricks either side. It crouches through doors, climbs walls and waits in high corners. Looking at it drives it off.
+- **The hiders** wander when you are far and hide when they hear you. If they see you, or you are loud up close, they attack. They hunt by ear: creep, or stand still.
+- **The still ones** only stand in the dark. Come too close and they try to warn you, and point at whatever is nearest. They are harmless.
+
+**Always here:** facelings (harmless, and they run from the rain), hounds (fast, fit through tiny doors, held off for a few seconds by a light in the eyes) and smilers (cannot leave the dark, but see you perfectly well in it). Lamps flicker near a smiler, and now and then one goes out.
+
+**The real rain creatures:** the flayed (fast), the swollen (slow, strong) and the joined. They come in with the rain, stand in it, and are not hurt by it. Their touch burns like it does.
+
+They leave the mass behind them if nothing stops it: a red body that fills whole rooms, sends blood along the walls ahead of itself, dims the
+lights, and squeezes through doorways. Everything but the rain's own runs from it. So should you.
+
+**Only in the yellow rooms:** the tangle, a tall thing made of cable. It stands still until it has noticed you. It will not cross out of the yellow.
+
+Screamers, stalkers and hiders attack the ones who were always here. The ones who were always here, and the stalker, attack the rain creatures, and the rain creatures attack them back. You can use that.
+
+The first blow only hurts you: you are thrown back, slower, and bleeding for about forty seconds. Step sideways as it winds up and it misses. If
+anything reaches you again before the bleeding stops, or while the rain has you badly burned, it keeps hold.
+
+It has you for about three seconds, each kind in its own way, and then you are dead. If it was one of the rain's own, or the rain itself, your body does not stay where it fell. The next pioneer
+can find the marks, and what you became.
+
+**Getting stuck.** Space is a small jump, and things can hear you land. The menu has *Get unstuck*, which puts you on the nearest clear floor (press it again for the next room), and *Give up*, which sends in the next pioneer.
+
+**If it crashes.** The menu says so next time, with a *Copy the details* button. The details (graphics card, browser, memory, what was happening) stay in the browser unless you copy them out.
+
+**Worlds.** *Start a new world* on the menu keeps the one you were in. Every world you have started is listed there with its own map, notebook and photos.
+
+**The turned one.** A pioneer or a scout the rain has finished with. From behind it is one of you. It keeps to the dark and shows you its back for as long as you watch, comes closer when you
+look away, and turns round if you get near. Every 30 to 70 seconds it makes the sound you made when you were hurt. Press *Let it learn your voice* on the menu and that is your real voice:
+three seconds of microphone, recorded only when something hurts you, kept in your browser. With friends and your microphone on, their games get the recording too. Otherwise the voice is made up.
+
+E or click opens doors, and hides you in lockers and wardrobes. Get in unseen and they will search, then leave. Get in while one is
+watching and it will drag you out. Crouching still under a desk hides you too, though not as well.
+
+A shut door holds screamers, hiders and hounds, who bang and scratch at it. The stalker, facelings and rain creatures get through in
+time. Standing against the door makes it last about twice as long.
+
+F is the flashlight. Their eyes shine back in it. None of them see well in the dark, so standing still or ducking
+with the light off can hide you, but they can all hear you run, and a lit flashlight can be seen from across a room.
+
+Rooms you have left may not be quite the same when you return.
+
+| File | What it does |
+| --- | --- |
+| `src/gen.js` | The plan: cuts an infinite lattice into convex rooms, doors, slopes, light and furniture |
+| `src/trace.js`, `src/bake.js` | Ray tracer and lightmap baker, run per room in web workers |
+| `src/shaders.js` | Materials, floor reflections, both kinds of red, film grade |
+| `src/body.js` | The bodies: meshed from distance fields, animated without keyframes |
+| `src/sculpt.js`, `src/wire.js` | Creature anatomy, and the tangle |
+| `src/kill.js` | What each of them does when it catches you |
+| `src/mass.js` | The mass |
+| `src/items.js` | Things left lying about, and what goes wrong in the wrong places |
+| `src/jobs.js` | Finding and marking them |
+| `src/net.js` | Playing with friends (uses [Trystero](https://github.com/dmotz/trystero), MIT) |
+| `src/person.js` | The survey staff: tailored bodies and masks, lofted rather than grown |
+| `src/map.js` | The map and the camp's screen |
+| `src/shots.js`, `src/book.js` | The camera's pictures and film, and the notebook they go in |
+| `src/ragdoll.js` | What happens to a scout who doesn't make it |
+| `src/audio.js` | Room tone, footsteps, distant sounds, rain, voices |
+| `src/main.js` | Streaming, visibility, movement, inhabitants, and the director that paces events |
+
+Add `?seed=123` to the address for a fixed building (progress is not saved), and `?relay=wss://...` to use a relay of your own.
