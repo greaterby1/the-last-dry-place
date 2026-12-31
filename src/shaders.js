@@ -14,7 +14,7 @@ uniform vec4 uQp[3],uQd[3]; // other people's flashlights: no shadows, but they 
 vec3 others(vec3 p,vec3 n,float wrap){vec3 o=vec3(0.);for(int i=0;i<3;i++){if(uQp[i].w<=0.)continue;vec3 l=uQp[i].xyz-p;float d=length(l);l/=max(d,.001);float c=dot(-l,uQd[i].xyz);float s=cone(c)*smoothstep(uQd[i].w+.9,uQd[i].w+.15,d*c);o+=vec3(1.,.95,.84)*s*uQp[i].w*mix(max(dot(n,l),0.),1.,wrap)*4.3/(1.9+.14*d*d);o+=vec3(1.,.95,.84)*.05*uQp[i].w/(.6+d*d);}return o;}
 vec3 torch0(vec3 p,vec3 n,float wrap);
 vec3 torch(vec3 p,vec3 n,float wrap){return torch0(p,n,wrap)+others(p,n,wrap);}
-vec3 torch0(vec3 p,vec3 n,float wrap){if(uFp.w<=0.)return vec3(0.);vec3 l=uFp.xyz-p;float d=length(l);l/=d;float c=dot(-l,uFd);float s=coneF(c)*(1.-.035*smoothstep(.006,.0,abs(c-.9665)));float nl=dot(n,l),k=mix(max(nl,0.)*.80+.20*smoothstep(0.,.22,nl),1.,wrap);/* paint and carpet throw it back too, even at a slant */if(k*s>.0005)k*=shade(p+n*.012,8);vec3 h=uFh.xyz-p;float e=dot(h,h);float w=.5+.5*dot(n,h)*inversesqrt(e+1e-4);
+vec3 torch0(vec3 p,vec3 n,float wrap){if(uFp.w<=0.)return vec3(0.);vec3 l=uFp.xyz-p;float d=length(l);l/=d;float c=dot(-l,uFd);float s=coneF(c)*(1.-.035*smoothstep(.006,.0,abs(c-.9665)));float nl=dot(n,l),k=mix(max(nl,0.)*.80+.20*smoothstep(0.,.22,nl),1.,wrap);/* paint and carpet throw it back too, even at a slant */if(k*s>.0005){float g=1.-clamp(nl,0.,1.);k*=shade(p+n*(.012+(uFc>0.?.011:.006)*min(d,9.)*g*g),8);}/* the shallower the light, the further off the surface it has to ask, or the surface shadows itself in stripes */vec3 h=uFh.xyz-p;float e=dot(h,h);float w=.5+.5*dot(n,h)*inversesqrt(e+1e-4);
   return uFp.w*(vec3(1.,.95,.84)*(s*k*4.6/(uFc>0.?4.4+.06*d*d:1.9+.14*d*d)+uFb/(1.+.05*d*d))+uFt*(uFh.w*w*w/(.45+e)));}
 float glint(vec3 p,vec3 r,float e){if(uFg<-.5)return 0.;vec3 l=normalize(uFp.xyz-p);return uFp.w*pow(max(dot(r,l),0.),e)*smoothstep(.88,.97,dot(-l,uFd));}
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -60,7 +60,7 @@ float display(vec2 s,vec2 z,float k,float px){
   return base+smoothstep(.0009+px,.0003,y)*.10+trace1(vec2(a.x,y),vec2(L,c-.006),kk,px)*.85;}
 void main(){
   vec3 N=normalize(vN),V=normalize(cameraPosition-vP),alb=vC,em=vec3(0.);float spec=0.,ro=.5,bump=0.;int id=int(vId+.5);
-  vec2 ax=uAx.xy,q=vec2(dot(vP.xz,ax),dot(vP.xz,vec2(-ax.y,ax.x)));float px=max(vD*.0012,.0008);
+  vec2 ax=uAx.zw,q=vec2(dot(vP.xz,ax),dot(vP.xz,vec2(-ax.y,ax.x)));float px=max(vD*.0012,.0008);
   vec3 E=(vL.w<.5?lm(vL.xy):vL.rgb)*uGain*(LK=lamps(vP));
   if(N.y>.5)for(int i=0;i<4;i++)if(uSh[i].w>0.){float d=length(vP.xz-uSh[i].xy)/uSh[i].z;E*=1.-uSh[i].w*exp(-d*d*2.2);}
   float far=smoothstep(14.,3.,vD);
