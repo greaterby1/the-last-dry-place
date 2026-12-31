@@ -1,7 +1,7 @@
 // Plan generator. The world is a lattice of irregular quads, each recursively cut into convex rooms.
 // Everything is ordinary Euclidean space: you could draw a map of it. Nobody would have built it.
 import { hash, hash01, rng, noise } from './rng.js';
-import { FOOT, M } from './props.js'; import { scatter, loose, wrong, wrongAt } from './items.js'; import { shop } from './shop.js'; import { lab, way, furnish, LABW, LABD, LABY } from './lab.js';
+import { gate, forget } from './shapes.js'; import { FOOT, M } from './props.js'; import { scatter, loose, wrong, wrongAt } from './items.js'; import { shop } from './shop.js'; import { lab, way, furnish, LABW, LABD, LABY } from './lab.js';
 export const S = 36, T = .11, RISE = .165, LV = 3.8; // LV: storey height
 
 export function H(x, z) { // one continuous ground, shared by every room, so doors always line up
@@ -10,26 +10,28 @@ export function H(x, z) { // one continuous ground, shared by every room, so doo
   return (i + t * t * (3 - 2 * t)) * 1.7 * q * q * (3 - 2 * q);
 }
 const H1 = H;
-const corner = (i, j) => [i * S + (hash01(i, j, 11) - .5) * 9, j * S + (hash01(i, j, 12) - .5) * 9];
+export const corner = (i, j) => [i * S + (hash01(i, j, 11) - .5) * 9, j * S + (hash01(i, j, 12) - .5) * 9];
 
-const TYPES = { office: 24, warren: 13, home: 11, shaft: 8, blank: 11, classic: 18, archive: 10, hotel: 11, market: 9 }, ROOMY = 1.265;
+// How much there is of each kind of place. w: how often one is picked. size: how far across, against the rest. start: the two that are always there, at the door.
+// land: blocks (36 m) from the middle of one country to the next. tools/map.html moves these about and shows what comes of it
+export const TUNE = { land: 8, w: { office: 24, warren: 13, home: 11, shaft: 8, blank: 11, classic: 18, archive: 10, hotel: 11, market: 9 }, size: {}, start: { office: 1, classic: 1 }, bare: false, shapes: false };
+export const retune = () => { lands.clear(); forget(); }; const ROOMY = 1.265;
 // Each kind of place is a country of its own: a couple of minutes to cross on foot, longer once you count the corners. The door opens into
 // the offices, and the famous rooms are always east of there. Inside a country the paint and the carpet change from wing to wing
-export const LAND = 8;
 export function district(ci, cj) {
   let c = cellOf(ci, cj); if (![[1, 0], [0, 1], [-1, 0], [0, -1]].some(([a, b]) => { const q = cellOf(ci + a, cj + b); return q[0] === c[0] && q[1] === c[1]; })) c = cellOf(ci + 1, cj); // no block on its own
-  return { type: kindOf(c[0], c[1]), h: hash(c[0], c[1], 23, hash(Math.floor(ci / 3), Math.floor(cj / 3), 24)) };
+  return { type: kindOf(c[0], c[1]), lu: c[0], lv: c[1], land: c[0] + ',' + c[1], h: hash(c[0], c[1], 23, hash(Math.floor(ci / 3), Math.floor(cj / 3), 24)) };
 }
 function cellOf(ci, cj) {
-  const gi = Math.floor(ci / LAND), gj = Math.floor(cj / LAND); let best = 1e9, U = 0, V = 0;
-  for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const u = gi + a, v = gj + b, set = !v && (u === 0 || u === 1), x = (set ? u * .8 : u + (hash01(u, v, 21) - .5) * .44) * LAND, y = (set ? 0 : v + (hash01(u, v, 22) - .5) * .44) * LAND, d = (x - ci) ** 2 + (y - cj) ** 2; if (d < best) { best = d; U = u; V = v; } }
+  const LAND = TUNE.land, sized = Object.values(TUNE.size).some(q => q !== 1), n = sized ? 3 : 2, gi = Math.floor(ci / LAND), gj = Math.floor(cj / LAND); let best = 1e9, U = 0, V = 0;
+  for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) { const u = gi + a, v = gj + b, set = !v && (u === 0 || u === 1), x = (set ? u * .8 : u + (hash01(u, v, 21) - .5) * .44) * LAND, y = (set ? 0 : v + (hash01(u, v, 22) - .5) * .44) * LAND, k = set ? TUNE.start[u ? 'classic' : 'office'] : sized ? TUNE.size[kindOf(u, v)] ?? 1 : 1, d = ((x - ci) ** 2 + (y - cj) ** 2) / (k * k); if (d < best) { best = d; U = u; V = v; } }
   return [U, V];
 }
 // no country has the same kind as a neighbour, so none of them run together or repeat
 const lands = new Map(); let landSeed = null;
 function kindOf(u, v) {
   const s = hash(9, 9, 25); if (s !== landSeed || lands.size > 4000) { lands.clear(); landSeed = s; } const key = u + ',' + v; if (lands.has(key)) return lands.get(key);
-  let t; if (!v && !u) t = 'office'; else if (!v && u === 1) t = 'classic'; else { const pass = (u & 1) + (v & 1) * 2, no = new Set(); if (Math.abs(u) < 2 && Math.abs(v) < 2) no.add('office'); if (Math.abs(u - 1) < 2 && Math.abs(v) < 2) no.add('classic'); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if ((a || b) && ((u + a) & 1) + ((v + b) & 1) * 2 < pass) no.add(kindOf(u + a, v + b)); const w = {}; for (const k in TYPES) if (!no.has(k)) w[k] = TYPES[k]; t = rng(hash(u, v, 23)).w(w); }
+  let t; if (!v && !u) t = 'office'; else if (!v && u === 1) t = 'classic'; else { const pass = (u & 1) + (v & 1) * 2, no = new Set(); if (Math.abs(u) < 2 && Math.abs(v) < 2) no.add('office'); if (Math.abs(u - 1) < 2 && Math.abs(v) < 2) no.add('classic'); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if ((a || b) && ((u + a) & 1) + ((v + b) & 1) * 2 < pass) no.add(kindOf(u + a, v + b)); const w = {}; for (const k in TUNE.w) if (!no.has(k) && TUNE.w[k] > 0) w[k] = TUNE.w[k]; t = rng(hash(u, v, 23)).w(Object.keys(w).length ? w : TUNE.w); }
   lands.set(key, t); return t;
 }
 
@@ -39,6 +41,7 @@ function edgeOpenings(axis, i, j, up) {
   if (up && !(upland(i, j) && (axis ? upland(i - 1, j) : upland(i, j - 1)))) return [];
   const A = corner(i, j), B = axis ? corner(i, j + 1) : corner(i + 1, j), r = rng(hash(i, j, (up ? 61 : 31) + axis));
   const dx = B[0] - A[0], dz = B[1] - A[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, out = [], n = r.p(.55) ? 2 : 3;
+  const G = TUNE.shapes ? gate(axis, i, j) : null; if (G) return up ? [] : G.map((g, k) => { const o = mkOpen(`e${axis},${i},${j},${k}`, A[0] + ux * L * g.t, A[1] + uz * L * g.t, ux, uz, 'normal', r); o.hw = g.hw; return o; }); // a side shared with somewhere that has its own shape
   for (let k = 0; k < n; k++) {
     const kind = k === 0 ? r.w({ normal: 6, wide: 3, giant: 1.6 }) : r.w({ normal: 5, wide: 2, tiny: 2, sliver: 1 });
     const t = (k + .5 + (r() - .5) * .45) / n * (L - 8) + 4;
@@ -293,6 +296,7 @@ export function genChunk(ci, cj) {
     R.cx = gx; R.cz = gz; R.c0 = (R.kind === 'corridor' && R.hi - R.lo > 1.2 ? R.hi - .1 : R.hi) + R.h - (R.hi - R.lo > .55 && R.h > 5 ? 0 : 0) - gx * R.x - gz * R.z;
     for (const v of R.inner) R.c0 += Math.max(0, H(v.x, v.z) + R.base + Math.min(R.h, 2.2) - ceilY(R, v.x, v.z)); for (const f of R.foot) for (const a of [-1, 1]) R.c0 += Math.max(0, Math.min(f.y1, R.base + R.lo + 99) + .1 - ceilY(R, f.x + f.ux * f.hx * a, f.z + f.uz * f.hx * a)); }
   for (const R of rooms) for (const e of R.edges) for (const k of e.opens) for (const s of [k.s0, k.s1]) R.c0 += Math.max(0, k.o.y1 + .1 - ceilY(R, e.ax + e.ux * s, e.az + e.uz * s));
+  if (TUNE.bare) return { ci, cj, rooms, D }; // the plan and nothing in it
   if (start) { const w = LABW / 2, d = LABD / 2, p = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([x, z], i) => ({ x: 18 + x, z: 18 + z, tag: 'lab' + i })); p.lab = 1; rooms.push(mkRoom(p, 900, -1, 'office')); }
   // and here and there somebody has taken a piece out of a floor. You can see into the room below. You can also get there
   if (!start) { const q = rng(hash(ci, cj, 978)); for (const U of rooms) { if (U.lev < 1 || !U.flat) continue; const L = cols[U.n % 100]?.find(q => q.lev === U.lev - 1); if (!L || !L.flat || !L.stacked || L.camp || L.way || L.odd === 'low' || U.odd === 'low' || U.area < 15 || U.kind === 'corridor' || !q.p(.42)) continue;
@@ -323,15 +327,20 @@ const PAL = {
 };
 function clearStairs(R) { if (!R.foot.length) return; const big = p => (({ table: .95, desk: .75, sofa: .9, bed: .95, boxes: .6 })[p.k] || .33) * (p.s || 1), under = p => !p.hang && p.k !== 'column' && R.foot.some(f => f.y0 < p.y + .8 && f.y1 > p.y + .3 && Math.abs((p.x - f.x) * f.ux + (p.z - f.z) * f.uz) < f.hx + big(p) && Math.abs(-(p.x - f.x) * f.uz + (p.z - f.z) * f.ux) < f.hz + big(p)), out = R.props.filter(p => under(p) && p.y < floorY(R, p.x, p.z) + .3); if (out.length) R.props = R.props.filter(p => !out.includes(p) && !out.some(o => p.y > o.y + .2 && p.y < o.y + 1.3 && p.k !== 'struct' && p.k !== 'column' && Math.hypot(p.x - o.x, p.z - o.z) < .8)); } // nothing stands on a staircase
 // Where you come in. The only room in the building that people brought anything to
-function camp(R, r, { add, wall, hang }) {
+// the board, and a desk under it, before anything else is given a wall. The desk is what keeps the rest of the furniture off it
+function mapDesk(R, r, add, kept, H) {
+  for (let t = 0; t < 300; t++) { const e = r.pick(R.edges), room = t < 200 ? 1.35 : 1.1; if (e.len < room * 2) continue; const s = r.r(room, e.len - room), x = e.ax + e.ux * s, z = e.az + e.uz * s, dx = x + e.nx * .44, dz = z + e.nz * .44, y = H(dx, dz); if (kept(x, z, 1.1) || y + 2.5 > ceilY(R, x, z) || e.opens.some(q => s + 1.1 > q.s0 - .12 && s - 1.1 < q.s1 + .12)) continue; // no windows behind it either
+    if (R.props.some(p => Math.hypot(p.x - x, p.z - z) < room + (p.rad || .5)) || R.opens.some(o => o.pass && Math.hypot(o.x - dx, o.z - dz) < o.hw + 1.35) || !inside(R, x + e.nx * 1.5, z + e.nz * 1.5, .4) || [-.75, .75].some(k => Math.abs(H(dx + e.ux * k, dz + e.uz * k) - y) > .05) || R.foot.some(f => Math.hypot(f.x - x, f.z - z) < Math.hypot(f.hx, f.hz) + 1.2)) continue;
+    const yaw = Math.atan2(e.nx, e.nz); add('desk', dx, dz, yaw, { rad: 1.25, v: 1 }); add('board', x, z, yaw, { y: y + 1.18, hang: 1 }); return true; } }
+function camp(R, r, { add, wall, hang, kept }) {
   const H = (x, z) => H1(x, z) + R.base; R.props = []; R.wrong = ''; R.flick = false; R.wm = M.paint; R.wall = [.60, .62, .60]; R.fm = M.concrete; R.fc = [.36, .36, .35]; R.lights = R.lights.filter(l => !l.pt); for (const l of R.lights) { const k = 6.4 / (4 * l.hl * l.hw + .10); l.v = .8; l.L = [k * .92, k, k * .90]; }
   const spot = (rad, m = rad, door = 1.5) => { let b = null, bd = -1; for (let t = 0; t < 160; t++) { const x = r.r(R.x0, R.x1), z = r.r(R.z0, R.z1); if (!inside(R, x, z, m)) continue; let d = 9; for (const p of R.props) if (!p.hang) d = Math.min(d, Math.hypot(p.x - x, p.z - z) - rad - (p.rad || .5)); for (const o of R.opens) if (o.pass) d = Math.min(d, Math.hypot(o.x - x, o.z - z) - o.hw - door); if (d > bd) { bd = d; b = [x, z]; } } return bd > 0 ? b : null; };
-  for (let t = 0; t < 12 && !R.props.length; t++) wall('shop', 1, { s: 1 }); if (!R.props.length) { const p = spot(1.3, 1.4, .8) || spot(1.2, 1.25, .2); if (p) add('shop', p[0], p[1], Math.atan2(R.x - p[0], R.z - p[1]), { rad: 1.25 }); } R.shop = R.props.find(p => p.k === 'shop'); if (R.shop) { const p = R.shop; R.lights.push({ x: p.x + Math.sin(p.yaw) * .42 - Math.cos(p.yaw) * .2, z: p.z + Math.cos(p.yaw) * .42 + Math.sin(p.yaw) * .2, y: p.y + 1.93, pt: 1, ux: 1, uz: 0, hl: .14, hw: .14, v: 1, L: [9, 8.2, 6.6] }); } wall('console', 4, { s: 1 }); wall('rack', 4, { s: 1 }); wall('locker', 2, { s: 1 }); wall('cases', 2, { s: 1 }); wall('crate', 4, { s: 1 }); wall('guns', 1, { s: 1 }); { const a = Math.atan2(R.ux, R.uz) + (r.p(.5) ? Math.PI / 2 : 0); let o = null; for (let t = 0; t < 60 && !o; t++) { const x = r.r(R.x0, R.x1), z = r.r(R.z0, R.z1), row = [-1.8, -.6, .6, 1.8].map(k => [x + Math.cos(a) * k, z - Math.sin(a) * k]); if (row.every(([x, z]) => inside(R, x, z, 1.9) && !R.props.some(p => !p.hang && Math.hypot(p.x - x, p.z - z) < 1.1 + (p.rad || .5)) && !R.opens.some(o => o.pass && Math.hypot(o.x - x, o.z - z) < 2.4 + o.hw))) o = row; } for (const [x, z] of o || []) add('cot', x, z, a, { rad: .62 }); }
+  for (let t = 0; t < 12 && !R.props.length; t++) wall('shop', 1, { s: 1 }); if (!R.props.length) { const p = spot(1.3, 1.4, .8) || spot(1.2, 1.25, .2); if (p) add('shop', p[0], p[1], Math.atan2(R.x - p[0], R.z - p[1]), { rad: 1.25 }); } R.shop = R.props.find(p => p.k === 'shop'); if (R.shop) { const p = R.shop; R.lights.push({ x: p.x + Math.sin(p.yaw) * .42 - Math.cos(p.yaw) * .2, z: p.z + Math.cos(p.yaw) * .42 + Math.sin(p.yaw) * .2, y: p.y + 1.93, pt: 1, ux: 1, uz: 0, hl: .14, hw: .14, v: 1, L: [9, 8.2, 6.6] }); } mapDesk(R, r, add, kept, H); wall('console', 4, { s: 1 }); wall('rack', 4, { s: 1 }); wall('locker', 2, { s: 1 }); wall('cases', 2, { s: 1 }); wall('crate', 4, { s: 1 }); wall('guns', 1, { s: 1 }); { const a = Math.atan2(R.ux, R.uz) + (r.p(.5) ? Math.PI / 2 : 0); let o = null; for (let t = 0; t < 60 && !o; t++) { const x = r.r(R.x0, R.x1), z = r.r(R.z0, R.z1), row = [-1.8, -.6, .6, 1.8].map(k => [x + Math.cos(a) * k, z - Math.sin(a) * k]); if (row.every(([x, z]) => inside(R, x, z, 1.9) && !R.props.some(p => !p.hang && Math.hypot(p.x - x, p.z - z) < 1.1 + (p.rad || .5)) && !R.opens.some(o => o.pass && Math.hypot(o.x - x, o.z - z) < 2.4 + o.hw))) o = row; } for (const [x, z] of o || []) add('cot', x, z, a, { rad: .62 }); }
   for (let t = 0, n = 0; t < 40 && n < 2; t++) { const x = r.r(R.x0, R.x1), z = r.r(R.z0, R.z1); if (!inside(R, x, z, 1.4) || R.props.some(p => !p.hang && Math.hypot(p.x - x, p.z - z) < 1.1 + (p.rad || .5)) || R.opens.some(o => o.pass && Math.hypot(o.x - x, o.z - z) < 1.9 + o.hw)) continue; add('probe', x, z, r() * 6.28, { rad: .45 }); n++; }
   for (let t = 0, n = 0; t < 40 && n < 3; t++) { const x = r.r(R.x0, R.x1), z = r.r(R.z0, R.z1); if (!inside(R, x, z, .5) || R.props.some(p => !p.hang && Math.hypot(p.x - x, p.z - z) < .7 + (p.rad || .5)) || R.opens.some(o => o.pass && Math.hypot(o.x - x, o.z - z) < 1.3 + o.hw)) continue; add('worklamp', x, z, Math.atan2(R.x - x, R.z - z), { rad: .35 }); const p = R.props[R.props.length - 1]; R.lights.push({ x: x + Math.sin(p.yaw) * .16, z: z + Math.cos(p.yaw) * .16, y: p.y + 1.74, pt: 1, ux: 1, uz: 0, hl: .14, hw: .14, v: 1, L: [21, 18, 13] }); n++; }
   for (let t = 0; t < 4 && R.props.filter(p => p.k === 'console' || p.k === 'rack').length < 4; t++) { const p = spot(.8, 1.3, 1.1); if (p) add('console', p[0], p[1], Math.atan2(R.x - p[0], R.z - p[1]) + (r.p(.5) ? .5 : -.4), { rad: .95 }); }
-  let up = false; for (let t = 0; t < 6 && !up; t++) { up = !!hang('board', 1.18, 2.1); } if (!up) { const p = spot(.7, .75, .9) || spot(.5, .5, .3); if (p) add('board', p[0], p[1], Math.atan2(R.x - p[0], R.z - p[1]), { v: 99, rad: .9, hang: 0 }); } R.board = R.props.find(p => p.k === 'board');
-  R.stations = R.props.filter(p => ['console', 'rack', 'probe', 'board'].includes(p.k)).map(p => { const nx = Math.sin(p.yaw), nz = Math.cos(p.yaw), d = { console: .92, rack: .74, probe: .72, board: 1.3 }[p.k]; return { x: p.x + nx * d, z: p.z + nz * d, lx: p.x, lz: p.z, ly: p.y + { console: 1.0, rack: 1.35, probe: 1.25, board: p.v === 99 ? 1.7 : .55 }[p.k], yaw: Math.atan2(-nx, -nz), k: p.k }; }).filter(s => inside(R, s.x, s.z, .35));
+  let up = R.props.some(p => p.k === 'board'); for (let t = 0; t < 6 && !up; t++) { up = !!hang('board', 1.18, 2.1); } if (!up) { const p = spot(.7, .75, .9) || spot(.5, .5, .3); if (p) add('board', p[0], p[1], Math.atan2(R.x - p[0], R.z - p[1]), { v: 99, rad: .9, hang: 0 }); } R.board = R.props.find(p => p.k === 'board');
+  R.stations = R.props.filter(p => ['console', 'rack', 'probe', 'board'].includes(p.k)).map(p => { const nx = Math.sin(p.yaw), nz = Math.cos(p.yaw), d = { console: .92, rack: .74, probe: .72, board: 1.38 }[p.k]; return { x: p.x + nx * d, z: p.z + nz * d, lx: p.x, lz: p.z, ly: p.y + { console: 1.0, rack: 1.35, probe: 1.25, board: p.v === 99 ? 1.7 : .55 }[p.k], yaw: Math.atan2(-nx, -nz), k: p.k }; }).filter(s => inside(R, s.x, s.z, .35));
 }
 // Walls that stop short. Half walls, stubs, openings you look through but cannot walk through, and floors that climb for no reason.
 // The yellow rooms are full of them; everywhere else has a few
@@ -460,13 +469,14 @@ function dress0(R, r, start) {
   if (R.kind !== 'shaft' && R.h > 2.15 && R.area > 8 && !start && r.p(R.D === 'home' ? .12 : .17)) wall('locker', 1, { s: 1 }); // somewhere to be, when something comes
   if (R.ledge) add('blind', R.ledge.x, R.ledge.z, R.ledge.yaw, { y: R.ledge.y, hang: 1 }); if (R.dais && r.p(.6)) add(r.pick(['stool', 'chair', 'lamp', 'plant', 'bed']), R.dais.x, R.dais.z, R.dais.yaw + (r.p(.5) ? Math.PI : 0), { y: R.dais.y, rad: 0 });
   for (const p of R.props) if (p.k === 'lamp' && !p.up && r.p(R.mode === 'on' ? .4 : .75)) { p.lit = 1; R.lights.push({ x: p.x, z: p.z, y: p.y + 1.5 * p.s, pt: 1, ux: 1, uz: 0, hl: .13, hw: .13, v: 1, L: [17, 9.5, 3.9] }); }
-  if (R.camp) camp(R, r, { add, wall, hang });
+  if (R.camp) camp(R, r, { add, wall, hang, kept });
   // greeble: the small dull fittings that make a wall believable. A few are in places nobody would put them
   { const g = r, n = Math.min(9, Math.ceil(R.area / 14) + 1), cl = R.D === 'classic', sm = (k, y, w, c = 1) => { for (let i = 0; i < c; i++) hang(k, y + (g.p(.05) ? g.r(-.2, 1.2) : 0), w); };
     sm('socket', .3, .12, Math.min(5, 1 + (R.area / 22 | 0))); if (g.p(.6)) sm('switch', 1.1, .12); if (g.p(.25)) sm('thermostat', 1.4, .14); if (!cl && g.p(.5)) sm('vent', g.pick([.25, 2.0]), .66, g.i(1, 2)); if (g.p(.16)) sm('panel', .5, .54); if (g.p(cl ? .06 : .24)) sm('conduit', 0, .2, g.i(1, 2)); if (g.p(.1)) sm('extinguisher', .75, .3); if (g.p(.08)) sm('camera', 2.05, .2); if (g.p(.09)) sm('exit', 2.02, .5); if (R.kind !== 'corridor' && g.p(.3)) wall('bin', 1, { rad: .15 });
     const up = (k, m, yaw = Math.atan2(R.uz, R.ux)) => { for (let t = 0; t < 8; t++) { const x = g.r(R.x0, R.x1), z = g.r(R.z0, R.z1); if (!inside(R, x, z, m) || R.lights.some(l => !l.pt && Math.hypot(l.x - x, l.z - z) < l.hl + m) || R.foot.some(f => f.y1 > ceilY(R, x, z) - 1 && Math.hypot(f.x - x, f.z - z) < Math.hypot(f.hx, f.hz) + m) || R.props.some(p => p.air && Math.hypot(p.x - x, p.z - z) < m + .8)) continue; add(k, x, z, yaw, { y: ceilY(R, x, z) - .001, hang: 1, air: 1 }); return; } };
     if (!R.cx && !R.cz) { for (let i = 0; i < n; i++) if (g.p(.55)) up(g.pick(cl ? ['sprinkler', 'diffuser'] : ['sprinkler', 'smoke', 'diffuser', 'sprinkler']), .35); if (R.D !== 'home' && !cl && R.h > 2.9 && R.wid > 3.4) { if (g.p(.4)) up('duct', 2.7, -Math.atan2(R.uz, R.ux)); if (g.p(.4)) up('tray', 1.7, -Math.atan2(R.uz, R.ux)); } }
     for (const p of R.props.slice()) if (p.k === 'desk' && !p.up) { if (g.p(.3)) add('papers', p.x + g.r(-.3, .3), p.z + g.r(-.1, .1), g() * 6, { y: p.y + .766 * p.s, rad: 0, hang: 1 }); if (g.p(.25)) add('mug', p.x + g.r(-.35, .35), p.z + g.r(-.15, .15), g() * 6, { y: p.y + .766 * p.s, rad: 0, hang: 1 }); } if (g.p(.1) && R.kind !== 'corridor') { const x = g.r(R.x0, R.x1), z = g.r(R.z0, R.z1); if (free(x, z, .3)) add('papers', x, z, g() * 6, { rad: .2 }); } }
+  if (R.camp && R.board) { const b = R.board; R.props = R.props.filter(p => !(['switch', 'thermostat', 'conduit'].includes(p.k) && Math.hypot(p.x - b.x, p.z - b.z) < 1.15)); } // nothing behind the map
   { const q = rng(R.rs + 505), ctx = { H, inside, free, hang, roomy, ceil: (x, z) => ceilY(R, x, z) }, Z = R.camp || start ? null : wrongAt(R.x, R.z); if (R.h > 1.4) scatter(R, q, ctx); if (Z && !R.leak) wrong(R, q, Z, ctx); if (R.h > 1.4 && !start) loose(R, rng(R.rs + 506), ctx); }
   R.props.push(...R.struct);
   R.old = !R.fluid && Math.hypot(R.x - 18, R.z - 18) > 30 && r.p(.045) ? { x: R.x + r.r(-1, 1), z: R.z + r.r(-1, 1), r: r.r(.4, 1.3) } : null; // something was here, once
