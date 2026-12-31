@@ -155,3 +155,5 @@ Rooms you have left may not be quite the same when you return.
 | `src/main.js` | Streaming, visibility, movement, inhabitants, and the director that paces events |
 
 Add `?seed=123` to the address for a fixed building (progress is not saved), and `?relay=wss://...` to use a relay of your own.
+
+**Doors.** A creature that cannot get at you gives up on the door after 20 seconds, walks away, and will not hear you for another 20. It still sees you if you let it.
