@@ -65,15 +65,19 @@ void main(){
   if(N.y>.5)for(int i=0;i<4;i++)if(uSh[i].w>0.){float d=length(vP.xz-uSh[i].xy)/uSh[i].z;E*=1.-uSh[i].w*exp(-d*d*2.2);}
   float far=smoothstep(14.,3.,vD);
   // Too dark for you to make out what it is made of: below the film grain the pattern cannot show, so it is not worked out
-  bool dk=uDk>0.&&(id<2||id==5||id==6||id==7||id==10||id==13||id==15||id==17||id==18||id==20||id==21)&&dot(E*vC,vec3(.3,.59,.11))<uDk;
-  if(dk){}else if(id==0||id==16||id==17||id==15||id==18){ // walls
+  bool dk=uDk>0.&&(id<2||id==5||id==6||id==7||id==10||id==13||id==15||id==26||id==17||id==18||id==20||id==21)&&dot(E*vC,vec3(.3,.59,.11))<uDk;
+  if(dk){}else if(id==0||id==16||id==17||id==15||id==26||id==18){ // walls
     vec2 s=vS;float peel=n1(s*150.)-.5;alb*=1.+peel*.05*far+(fbm(s*3.)-.5)*.045;
     if(id==16){float k=smoothstep(1.22-px,1.22+px,s.y);vec3 lo=uWallB*(1.+(fbm(s*5.)-.5)*.09);alb=mix(lo,alb,k);alb*=1.-.55*smoothstep(.013+px,.006,abs(s.y-1.225));spec=(1.-k)*.35;ro=.09;}
     if(id==17){float f=abs(fract(s.x/.052)-.5)*.052;float g=smoothstep(.017,.017+max(px,.002),f);float idx=floor(s.x/.052+.5),fw=fwidth(s.x);vec3 wd=vec3(.56,.42,.28)*(.8+.35*n1(vec2(idx*31.,s.y*9.))+.15*n1(vec2(s.x*400.,s.y*14.)));alb=mix(wd,vec3(.03),mix(g,.34,max(smoothstep(.008,.019,fw),smoothstep(.012,.03,px))));}
     if(id==15){vec2 c=vec2(s.x/2.4,vP.y/1.2),f=fract(c);vec2 e=min(f,1.-f)*vec2(2.4,1.2);float k=smoothstep(.004,.012+px,min(e.x,e.y));alb*=(.82+.3*fbm(s*2.3)+.12*(h12(floor(c))-.5))*mix(.55,1.,k);vec2 t=abs(abs(f-.5)-.3)*vec2(2.4,1.2);alb*=mix(.35,1.,smoothstep(.018,.026+px,length(t)));alb*=1.-.22*smoothstep(.55,.9,n1(vec2(s.x*7.,vP.y*.35)));}
+    if(id==26){vec2 w=vec2(1.5,1.15),c=vec2(s.x/w.x+step(1.,mod(floor(s.y/w.y),2.))*.5,s.y/w.y),f=fract(c),e=min(f,1.-f)*w;float d=min(e.x,e.y),far2=smoothstep(.03,.008,px),plate=h12(floor(c)); // steel plates, riveted, and none too dry
+      alb*=.80+.16*plate+.22*(fbm(s*1.7)-.4);alb*=mix(.38,1.,smoothstep(.003,.008+px,d));alb*=1.+.10*smoothstep(.055+px,.05,d);
+      vec2 r=e.x<e.y?vec2(e.x-.045,(fract(s.y/.115)-.5)*.115):vec2(e.y-.045,(fract(s.x/.125)-.5)*.125);float rv=length(r);alb*=mix(1.,mix(.70,1.16,smoothstep(.010,.004,rv)),smoothstep(.014+px,.011,rv)*far2);
+      float run=n1(vec2(s.x*9.,s.y*.5)),low=smoothstep(1.1,.0,s.y),ru=smoothstep(.60,.80,fbm(s*vec2(2.6,1.1)+plate*7.)+.16*run+.16*low+.10*smoothstep(.10,.0,d));alb=mix(alb,vec3(.235,.105,.048)*(.65+.8*fbm(s*11.)),ru*.85);spec=(1.-ru)*.22;ro=.16;}
     if(id==18){vec2 g=vec2(s.x/.16,s.y/.21);float st=abs(fract(g.x)-.5);float ch=abs(fract(g.y+st*1.3+step(.5,fract(g.x*.5))*.5)-.5);alb*=1.-.13*smoothstep(.10+px*4.,.05,abs(ch-.25))*smoothstep(.02,.07,st)*smoothstep(26.,8.,vD);alb*=mix(1.,.90,smoothstep(.485-px*3.,.5,st));alb*=1.-.05*smoothstep(.003+px,.0,abs(fract(s.x/.53)-.5)*.53);float dm=fbm(s*vec2(1.1,.6)+20.);alb=mix(alb,alb*vec3(.80,.70,.52),smoothstep(.54,.66,dm)*.7);}
-    else if(id==15){}
-    if(id!=15&&s.y<.1&&s.y>-.5){alb=mix(vec3(.62,.62,.59),alb,smoothstep(.095-px,.095+px,s.y));alb*=mix(.5,1.,smoothstep(.0,.012,abs(s.y-.095)));}
+    else if(id==15||id==26){}
+    if(id!=15&&id!=26&&s.y<.1&&s.y>-.5){alb=mix(vec3(.62,.62,.59),alb,smoothstep(.095-px,.095+px,s.y));alb*=mix(.5,1.,smoothstep(.0,.012,abs(s.y-.095)));}
     alb*=1.-.13*smoothstep(.4,.0,s.y)*fbm(s*6.);
   }else if(id==1){vec2 c=q/.5,f=fract(c),g=floor(c);float par=mod(g.x+g.y,2.);vec2 w=par>.5?q:q.yx;float fib=n1(w*vec2(420.,120.))-.5;alb*=1.+(h12(g)-.5)*.10+(par-.5)*.07+fib*.55*far+(fbm(q*1.3)-.5)*.16;vec2 e=min(f,1.-f)*.5;alb*=mix(.8,1.,smoothstep(.0,.004+px,min(e.x,e.y)));}
   else if(id==21){float fib=n1(q*vec2(330.,260.))-.5;float dm=smoothstep(.52,.68,fbm(q*.55+40.));alb*=1.+fib*.6*far+(fbm(q*2.1)-.5)*.22+(fbm(q*.3+11.)-.5)*.25;alb*=mix(vec3(1.),vec3(.66,.61,.52),dm);spec=dm*.12;ro=.2;alb*=mix(.9,1.,smoothstep(.0,.004+px,abs(fract(q.x/3.66)-.5)*3.66));}
@@ -231,7 +235,7 @@ vec3 P(vec2 u){vec2 S=vec2(textureSize(d,0));u=(clamp(floor(u*S),vec2(0.),S-1.)+
 void main(){vec3 p=P(v);vec3 a=P(v+vec2(px.x,0.))-p,a2=p-P(v-vec2(px.x,0.)),b=P(v+vec2(0.,px.y))-p,b2=p-P(v-vec2(0.,px.y));if(v.x+px.x>1.||(v.x-px.x>0.&&abs(a2.z)<abs(a.z)))a=a2;if(v.y+px.y>1.||(v.y-px.y>0.&&abs(b2.z)<abs(b.z)))b=b2;vec3 n=normalize(cross(a,b));
  float R=.55,r=min(R/(-p.z*uPr.y),.22),s=0.,ph=mod(mod(gl_FragCoord.x,4.)*4.+mod(gl_FragCoord.y,4.)*9.+.5,16.)*.3927;for(int i=0;i<10;i++){float k=(float(i)+.6)/10.,t=float(i)*2.4+ph;vec2 w=v+vec2(cos(t)*uPr.y/uPr.x,sin(t))*r*k*.5;if(w!=clamp(w,0.,1.))continue;vec3 q=P(w)-p;float l=dot(q,q);s+=max(0.,dot(q,n)-.012-.004*-p.z)/(l+.012)*smoothstep(R*R,0.,l);}
  float hz=0.;if(uFp.w>0.){vec3 C=uCw[3].xyz,w=(uCw*vec4(p,1.)).xyz-C;float L=length(w);w/=L;L=min(L,13.);const int M=16;float j=fract(ph*.1592+.5/16.);for(int i=0;i<M;i++){float a=(float(i)+j)/float(M),t=L*a*a,dt=2.*a*L/float(M);vec3 q=C+w*t,l=q-uFp.xyz;float e=length(l),c=dot(l/e,uFd);if(c<.88)continue;float m=.35+1.3*n3(q*1.7+vec3(uT*.05,-uT*.03,uT*.02));hz+=coneF(c)*shade(q,1)*m*dt/(1.6+.22*e*e)*smoothstep(.15,1.2,e)*(uFg<-.5?.6:1.);}hz*=uFp.w;}
- o=vec4(clamp(1.-s*.14,.25,1.),-p.z,min(hz,4.),1.);}`;
+ o=vec4(clamp(1.-s*.105,.4,1.),-p.z,min(hz,4.),1.);}`;
 // the corner shading and the beam come out speckled: this smooths them at the size they were made, so the finish has only to enlarge them
 export const calmFS = `precision highp float; in vec2 v; out vec4 o; uniform sampler2D t; uniform vec2 px; void main(){vec2 c=textureLod(t,v,0.).rg;float w=.001,q=c.r*.001,b=0.;for(int i=0;i<16;i++){vec3 g=textureLod(t,v+vec2(float(i&3)-1.5,float(i>>2)-1.5)*px,0.).rgb;b+=g.b;float k=smoothstep(.12*(1.+c.g*.06),.0,abs(g.g-c.g));q+=g.r*k;w+=k;}o=vec4(q/w,c.g,b/16.,1.);}`;
 export const finalFS = COMMON + /* glsl */`
