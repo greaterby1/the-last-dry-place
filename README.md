@@ -78,8 +78,7 @@ All of them are rare, and rarer still near the camp. Screamers and stalkers only
 a second, then throws up a stream of red about five metres long for two and a half. It can barely turn while it does, so go round it. If any of it reaches
 you, you have one second. Ten seconds after that you get up again where you fell, and it isn't you.
 
-They leave the mass behind them if nothing stops it: a red body that fills whole rooms, sends blood along the walls ahead of itself, dims the
-lights, and squeezes through doorways. Everything but the rain's own runs from it. So should you.
+They leave the mass behind them if nothing stops it: one red body that pours across open floor, round corners and through doorways without caring where one room stops (`src/creatures/mass/`: `flesh.js` is the floor in 25 cm squares, `mass.js` decides which squares it takes next and which it lets go, `skin.js` draws it). It lasts ten minutes or more and knows where anyone within 30 metres is. It cannot open a door: the blood goes under and turns the room red, but it waits at the door for 20 seconds and then goes away. It cannot be shut out of a doorway it is already in. The blood runs up to 14 metres ahead of it, so you see that before you see it. Everything but the rain's own runs from it. So should you.
 
 **Only in the yellow rooms:** the tangle, a tall thing made of cable. It stands still until it has noticed you. It will not cross out of the yellow.
 
@@ -127,6 +126,8 @@ three seconds of microphone, recorded only when something hurts you, kept in you
 **Money.** The board at camp pays $1 for each room nobody else had handed in, $10 for closing off a wrong place, and $15 for stopping a bad patch of rain. Finished jobs pay everyone in the building; rooms pay whoever brings them in. Money and supplies survive you.
 
 **Fans.** Look at the top of a standing fan and click to turn it on or off. Look at its stand to pick it up. It keeps running while you carry it.
+
+**The camera.** A tape camera, held in both hands. Friends see you holding it, its little screen, the light on it if your flashlight is on, and the red light when it is filming (`src/bodies/camcorder.js`, drawn by `src/render/camcorders.js`). Looking through it puts everything on tape: soft colour, hard edges, lines, grain in the dark and a slip now and then (`uCv` in the last pass). The zoom is a motor, and the picture goes soft until the lens finds its place (`motor` in `src/player/camera.js`). Pictures and films keep all of it.
 
 **The shop.** A shelf in camp with SHOP over it. Look at a thing and click to buy it. The number keys use what you have: **1** a bottle ($2), **2** a door wedge ($5: shuts the door you face and holds it against everything, you included, for 20 seconds), **3** a ladder ($30: up to about five metres, to a high doorway, a ledge or a hole in the ceiling; 3 again beside it takes it back; creatures don't use it), **4** the floodlight ($20: lights a whole room), **5** the lure ($10: a cardboard person that talks nonsense out loud where you stand it. Creatures within about 40 metres come for it, and the first to reach it knocks it over and breaks it), **7** the rain speaker ($15 for three goes of five seconds; a light on the back goes out each time. The three rain creatures and the centipede come to you; the mass cannot hear; everything else within about 40 metres runs).
 
