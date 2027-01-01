@@ -88,8 +88,21 @@ time you tear loose, hurt; if you are already hurt, you do not. It gives up in v
 
 Stalkers and hiders attack the ones who were always here. The ones who were always here, and the stalker, attack the rain creatures, and the rain creatures attack them back. You can use that.
 
-The first blow only hurts you: you are thrown back, slower, and bleeding for about forty seconds. Step sideways as it winds up and it misses. If
-anything reaches you again before the bleeding stops, or while the rain has you badly burned, it keeps hold.
+You have 100 HP. Each kind takes its own share of it with a blow (a hider 25, a hound or a turned one 30, the rain's own 30 to 50, a smiler or a stalker 50), throws you back and leaves you bleeding for
+about forty seconds. Once that stops it comes back slowly, much faster in camp. Step sideways as it winds up and it misses. When you have too little left to take the next blow, it keeps hold.
+A screamer is not after you: it only snaps (15) as it bolts past or if you have it cornered, and never kills.
+
+You can hit back, but only to buy time. Click kicks; with a chair or a box in your hands it swings that instead, and it comes apart after four good hits. What it does depends on size:
+
+| | Kick | Something heavy | Thrown bottle or canister | Then safe from it for |
+|---|---|---|---|---|
+| Small: hider, hound, screamer | down 2 s | down 5 s | down 2 s | 3 s |
+| Medium: turned one, flayed, joined, faceling, stalker, smiler, tangle | nothing | down 3 s | down 1.5 s | 5 s |
+| Big: swollen, centipede, the Reach | nothing | down 1.5 s | nothing | 10 s |
+
+The blow that puts it down takes 10 to 20 HP, any other 3 to 6, so one of you will not kill much. They have: hider 60, faceling 80, hound 90, turned one 120, screamer 150, flayed 160, joined 180, stalker 220, smiler and
+tangle 250, swollen 300. Those numbers are mostly for when they fight each other, and for the soldier, whose bullets take 13. The centipede and the Reach have none, and the blood mass cannot be hit at all. A turned one hit with any object goes flat on the floor for four seconds and has to get up again; you can go on hitting it while it is down. Creatures never stun each other.
+If a hider, a hound or a turned one has hold of you, clicking fast breaks you free, a little harder each time. Anybody can knock a creature off a friend.
 
 It has you for about three seconds, each kind in its own way, and then you are dead. If it was one of the rain's own, or the rain itself, your body does not stay where it fell. The next pioneer
 can find the marks, and what you became.
