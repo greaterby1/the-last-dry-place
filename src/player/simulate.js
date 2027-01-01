@@ -330,8 +330,10 @@ export function sim(dt) {
       ? (running ? fast : 2.05) * (1 - player.crouch * 0.52) * (1 - player.hurt * 0.3) * (1 - carry.weight * 0.26)
       : 0,
     vq = (moves.narrow(dt, m), moves.slow(v));
-  player.vx += (ux * vq - player.vx) * Math.min(1, dt * 9);
-  player.vz += (uz * vq - player.vz) * Math.min(1, dt * 9);
+  /* you weigh something: a moment to get going, a little less to stop, and the same at any frame rate */ const grip =
+    1 - Math.exp(-dt * (m ? 7.5 : 9));
+  player.vx += (ux * vq - player.vx) * grip;
+  player.vz += (uz * vq - player.vz) * grip;
   const ox = player.x,
     oz = player.z;
   const over = !gate.go && moves.step(dt);
@@ -461,7 +463,18 @@ export function sim(dt) {
     player.vy = 0;
     player.y = player.y > fy ? Math.max(fy, player.y - dt * 4) : fy;
   }
-  player.sy += (player.y - player.sy) * Math.min(1, dt * (player.vy ? 60 : 10));
+  // stairs are a lot of small jumps. Your knees take them up, so your eyes go up in one line
+  if (player.vy || Math.abs(player.y - player.sy) > 0.8) {
+    player.sy += (player.y - player.sy) * Math.min(1, dt * 60);
+    player.sv = 0;
+  } else {
+    const w = 17,
+      a = player.sy - player.y,
+      b = ((player.sv || 0) + w * a) * dt,
+      e = Math.exp(-w * dt);
+    player.sy = player.y + (a + b) * e;
+    player.sv = ((player.sv || 0) - w * b) * e;
+  }
   player.dip = Math.max(0, (player.dip || 0) - dt * 1.4);
   player.dist += mv;
   if (sp > 0.25) {
