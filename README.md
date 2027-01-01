@@ -35,6 +35,8 @@ Some stretches have no power. Somewhere in each there is a breaker on a wall wit
 
 Nothing follows you into the camp. One soldier is posted there. They stay close, shoot at anything dangerous in front of them, and go to the sound of somebody dying. Bullets kill a hound or a turned one; everything else only backs off. They can die too. Another one comes through about a minute later. For every fifty rooms on the board, fit or not, camp sends one more soldier through the portal. They walk the rooms on your map, come to anyone shouting nearby, and are replaced about three minutes after they die. Rooms you mark fit get beds and a work lamp. Two people come through and carry them there; if they die on the way, the supplies are left on the floor, and you can put them down in any room marked fit yourself for $5. Rooms they cannot walk to are done while you are out of sight. That does not make them safe, but it is lit, and most things that are not from the rain keep away. A few scouts in yellow suits walk the rooms around it. Further out, one or two people from camp sometimes walk the rooms you have already mapped. They only see what is in front of them: if that is something bad they yell and run for the camp, and the creatures hunt them like they hunt you.
 
+The movers wear white. They come through in pairs with cots, a blanket and a lamp strapped together, carry it in both arms to a room the board says is fit, set it down and unpack from it. One who is killed drops it.
+
 ## The lie of the land
 
 The building is made of big areas, each a couple of minutes to walk straight across: offices, homes, a hotel, a school-like warren, archives, shops, shafts,
@@ -81,16 +83,16 @@ lights, and squeezes through doorways. Everything but the rain's own runs from i
 
 **Only in the yellow rooms:** the tangle, a tall thing made of cable. It stands still until it has noticed you. It will not cross out of the yellow.
 
-**In large rooms only, very rarely:** the Reach. A black bulk more than four metres long on ten heavy limbs, with a wide grin you can make out in the dark. It walks slowly over floors, walls and ceilings; lamps within 10 m of it go out and within 20 m they shake. It hears as well as the centipede and sees further than anything else, light or no light. It comes as close as it can fit. If you are somewhere it can't go, it puts its head in through the opening and looks at you, and then its mouth opens and four hands come out, up to 30 m, through windows, crawlways and open doors. They feel around where you were last seen or heard. If one finds something the rest come, but they only ever take one thing, and it may be a scientist or a rain creature instead of you. What it catches goes limp and is dragged back by the ankles the way the arm went, through any gap the hand could use, and eaten. You can hear the arms: knuckles cracking, and palms patting about. A shut door stops the hands, shutting one on an arm sends them all back, and so does a soldier's rifle. It can crush itself through a doorway to get to another large room, slowly, but never to follow you.
+**In large rooms only, very rarely:** the Reach. A black bulk more than four metres long on ten heavy limbs, with a wide grin you can make out in the dark. It walks slowly over floors, walls and ceilings; lamps within 10 m of it go out and within 20 m they shake. It hears as well as the centipede and sees further than anything else, light or no light. It comes as close as it can fit. If you are somewhere it can't go, it puts its head in through the opening and looks at you, and then its mouth opens and four hands come out, up to 30 m, through windows, crawlways and open doors. They feel around where you were last seen or heard. If one finds something the rest come, but they only ever take one thing, and it may be a scientist or a rain creature instead of you. What it catches goes limp and is dragged back by the ankles the way the arm went, through any gap the hand could use, and eaten. You can hear the arms: knuckles cracking, and palms patting about. A shut door stops the hands, and shutting one on an arm sends them all back. Bullets do not: a hand that is shot jerks and keeps coming. They move at about 4.8 m/s, faster than you run, unless you are frightened and have a clear way. It can crush itself through a doorway to get to another large room, slowly, but never to follow you.
 
 **Overhead:** the centipede, some twenty metres of it, with something like a skull at the front. It never touches the floor and cannot use a
 door. It goes over the ceilings, and from room to room through the high gaps in the walls and windows with no glass in them. It finds you by
 sound and movement, and it is slow. Look for a line of greenish drool on the floor, and listen for ticking above you. It reaches down and lifts you: the first
-time you tear loose, hurt; if you are already hurt, you do not. It gives up in very tall rooms. Crouch, or stand still.
+time you tear loose, hurt; if you are already hurt, you do not. It gives up in very tall rooms. Crouch, or stand still. It wanders slowly and hunts a little faster. Look at it and it either bolts out of sight or comes straight at you; you can outrun it, but not by walking.
 
 Stalkers and hiders attack the ones who were always here. The ones who were always here, and the stalker, attack the rain creatures, and the rain creatures attack them back. You can use that.
 
-You have 100 HP. Each kind takes its own share of it with a blow (a hider 25, a hound or a turned one 30, the rain's own 30 to 50, a smiler or a stalker 50), throws you back and leaves you bleeding for
+You have 100 HP. Each kind takes its own share of it with a blow (a hider 25, a hound 30, a turned one 33 about once a second, the rain's own 40 to 50, a smiler or a stalker 50, the Reach 50 with every bite, once a second, and 75 if its hands bring you all the way in), throws you back and leaves you bleeding for
 about forty seconds. Once that stops it comes back slowly, much faster in camp. Step sideways as it winds up and it misses. When you have too little left to take the next blow, it keeps hold.
 A screamer is not after you: it only snaps (15) as it bolts past or if you have it cornered, and never kills.
 
@@ -106,7 +108,7 @@ The blow that puts it down takes 10 to 20 HP, any other 3 to 6, so one of you wi
 tangle 250, swollen 300. Those numbers are mostly for when they fight each other, and for the soldier, whose bullets take 13. The centipede and the Reach have none, and the blood mass cannot be hit at all. A turned one hit with any object goes flat on the floor for four seconds and has to get up again; you can go on hitting it while it is down. Creatures never stun each other.
 If a hider, a hound or a turned one has hold of you, pressing E or clicking fast breaks you free, a little harder each time. Anybody can knock a creature off a friend.
 
-Standing in the rain kills you in under two seconds from full health. Ten seconds later the body gets up again as a turned one, and the same goes for any scientist or soldier caught in it, or whose body is lying in it.
+The rain takes 150 HP a second: two thirds of a second from full health. Ten seconds later the body gets up again as a turned one, and the same goes for any scientist or soldier caught in it, or whose body is lying in it.
 
 It has you for about three seconds, each kind in its own way, and then you are dead. If it was one of the rain's own, your body does not stay where it fell. The next pioneer
 can find the marks, and what you became.
@@ -145,51 +147,43 @@ with the light off can hide you, but they can all hear you run, and with a flash
 
 Rooms you have left may not be quite the same when you return.
 
-| File | What it does |
-| --- | --- |
-| `src/gen.js` | The plan: cuts an infinite lattice into convex rooms, doors, slopes, light and furniture |
-| `src/trace.js`, `src/bake.js` | Ray tracer and lightmap baker, run per room in web workers |
-| `src/shaders.js` | Materials, floor reflections, both kinds of red, film grade |
-| `src/fans.js` | The fans: painted discs, all drawn at once |
-| `src/crew.js` | Soldiers on patrol along your map, and the pairs who furnish rooms |
-| `src/supplies.js` | Money, the shop shelf, wedges, ladders and the rain device |
-| `src/body.js` | The bodies: meshed from distance fields, animated without keyframes |
-| `src/sculpt.js`, `src/wire.js` | Creature anatomy, and the tangle |
-| `src/kill.js` | What each of them does when it catches you |
-| `src/mass.js` | The mass |
-| `src/reach.js` | The Reach: its body, its climbing, its four hands |
-| `src/centi.js` | The centipede: its body, its way over the ceilings, its reach |
-| `src/items.js` | Things left lying about, and what goes wrong in the wrong places |
-| `src/chalk.js` | The arrows and ticks you leave by doors |
-| `src/knit.js` | Matches the light of two pieces of floor or wall where they meet |
-| `src/jobs.js` | Finding and marking them |
-| `src/net.js` | Playing with friends (uses [Trystero](https://github.com/dmotz/trystero), MIT) |
-| `src/person.js` | The survey staff: tailored bodies and masks, lofted rather than grown |
-| `src/lab.js` | The laboratory, the white hallway, and furnishing rooms marked fit |
-| `src/soldier.js` | What the soldier wears, holds and fires |
-| `src/map.js` | The map and the camp's screen |
-| `src/shots.js`, `src/book.js` | The camera's pictures and film, and the notebook they go in |
-| `src/ragdoll.js` | What happens to a scout who doesn't make it |
-| `src/audio.js` | The list of every sound the game can ask for |
-| `src/sound/` | The sounds: `engine` (sound card, tools), `room` (echo, tone), `place` (distance, one mouth per creature), `creatures`, `people`, `building`, `you`, `rain` |
-| `src/main.js` | Streaming, visibility, movement, inhabitants, and the director that paces events |
+| Folder | What is in it |
+|---|---|
+| `src/game.js` | The list of every part of the running game, in the order they start. Begin here |
+| `src/core/` | Random numbers from the seed, sizes, surface nets, thinning triangles |
+| `src/world/` | What the building is: the plan (`fold`), rooms made from it (`build`), what stands in them (`gen`, `style`, `items`, `props`) |
+| `src/light/` | Ray tracer and lightmap baker, run per room in web workers |
+| `src/bodies/` | Everybody's shape and how it moves: creatures, staff, soldiers, ragdolls |
+| `src/live/` | The building while you are in it: loading rooms, distances, collision, power, rain |
+| `src/creatures/` | What each creature wants and does, one file each, and what they share: senses, finding a way, doors, fights |
+| `src/people/` | The staff, the ones who go outside, the soldiers and crews |
+| `src/player/` | You: controls, hands, vaulting, camera, hiding, dying |
+| `src/camp/` | The gate, the board, the jobs, the laboratory |
+| `src/director/` | What happens and when, and the places that are wrong |
+| `src/render/` | The picture: shaders, lamps, what the doorways let you see, the finishing passes |
+| `src/sound/` | Every sound, made on the spot, and how rooms echo |
+| `src/net/` | Playing with friends (uses [Trystero](https://github.com/dmotz/trystero), MIT) |
+| `src/ui/` | Menu, map, notebook, pictures |
+| `src/app/` | Saves, shared values, the frame loop, starting up |
+
+`core`, `world` and `light` never touch the browser. `npm run check` makes sure of it. How it all fits together, and what moving it to another language would take, is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Add `?seed=123` to the address for a fixed building (progress is not saved), and `?relay=wss://...` to use a relay of your own.
 
-**Set pieces, crawlways and large creatures.** `src/scenes.js` gives a few rooms one lit thing worth stopping for (a furnace, a ring of chairs, a laid table, a red beacon) and turns the other lamps down. Narrow openings under the ceiling (`kind: 'slot'`) join some rooms: nothing on two legs can use them. The centipede goes through those and under doorways, and the Reach now counts ordinary large rooms as its own.
+**Set pieces, crawlways and large creatures.** `src/world/scenes.js` gives a few rooms one lit thing worth stopping for (a furnace, a ring of chairs, a laid table, a red beacon) and turns the other lamps down. Narrow openings under the ceiling (`kind: 'slot'`) join some rooms: nothing on two legs can use them. The centipede goes through those and under doorways, and the Reach now counts ordinary large rooms as its own.
 
 **Doors.** A creature that cannot get at you gives up on the door after 20 seconds, walks away, and will not hear you for another 20. It still sees you if you let it.
 
 ## Vaulting and squeezing
 
-`src/moves.js`. Run at a table, a rail or a half wall and jump, and you go over it with your hands on it. It looks at what is in front of you first: nothing over 1.2 m, nothing deeper than 1.6 m, and there has to be somewhere to land. A rail beside a drop counts, and the drop is still there. You cannot vault with furniture in your arms. In gaps and passages under about .78 m you turn your shoulders, slow to about three quarters, and feel along the walls hand over hand for as long as it lasts. It lets you through nothing you could not already get through. Crouched, you are 15% narrower, and you get your full width back once there is room for it.
+`src/player/moves.js`. Run at a table, a rail or a half wall and jump, and you go over it with your hands on it. It looks at what is in front of you first: nothing over 1.2 m, nothing deeper than 1.6 m, and there has to be somewhere to land. A rail beside a drop counts, and the drop is still there. You cannot vault with furniture in your arms. In gaps and passages under about .78 m you turn your shoulders, slow to about three quarters, and feel along the walls hand over hand for as long as it lasts. It lets you through nothing you could not already get through. Crouched, you are 15% narrower, and you get your full width back once there is room for it.
 
-You run at 4.4 m/s. The smiler hunts at 3.5, so it can be outrun. The turned one hunts at 4.3.
+You run at 4.4 m/s. For ten seconds after you last saw something dangerous, or were hit, you can get up to 5.2, but only by running straight for a second and a half: bump into anything, or turn hard, and you lose it. The smiler hunts at 3.5, so it can be outrun. The turned one hunts at 4.3.
 
-Friends see all of it (`src/stunt.js`). When you vault, the whole move is sent once and their game plays it on your body: one hand planted, the body leaning over it, both legs swung past above the thing, and a landing on bent knees. In a narrow place you are seen sideways, chest to one wall, moving one hand after the other along it.
+Friends see all of it (`src/bodies/stunt.js`). When you vault, the whole move is sent once and their game plays it on your body: one hand planted, the body leaning over it, both legs swung past above the thing, and a landing on bent knees. In a narrow place you are seen sideways, chest to one wall, moving one hand after the other along it.
 
 ## One floor, not pieces of one
 
-The yellow rooms are drawn as a building with a ruler (`classic` in `src/plans.js`), like the offices, and no longer cut up tile by tile. A big floor that meets the end of its land is built square, in steps (`square`), and a room that would lose most of itself is not built. Thin posts left between open spans are taken away unless a door needs them. The other pieces of an open floor flicker, dim and stain together (`floorOf`, `lend` in `src/main.js`), and are lit by the same lamps (`gatherLights` in `src/bake.js`). A wall stops at its own end, for feet (`slide`) and for light (`runsOn` in `src/trace.js`).
+The yellow rooms are drawn as a building with a ruler (`classic` in `src/world/plans.js`), like the offices, and no longer cut up tile by tile. A big floor that meets the end of its land is built square, in steps (`square`), and a room that would lose most of itself is not built. Thin posts left between open spans are taken away unless a door needs them. The other pieces of an open floor flicker, dim and stain together (`floorOf`, `lend` in `src/main.js`), and are lit by the same lamps (`gatherLights` in `src/light/bake.js`). A wall stops at its own end, for feet (`slide`) and for light (`runsOn` in `src/light/trace.js`).
 
-A wall only pushes along its own length, never along the line it would make if it went on. After every step `slide` checks you are still inside the room it thinks you are in (`without`): if not, either you are in the next one or the step did not happen. Furniture just over an open join is felt from both sides. Two pieces of one thing that end at the same place are each made a hair bigger than the last (`part` in `src/bake.js`), or they fight over who is seen.
+A wall only pushes along its own length, never along the line it would make if it went on. After every step `slide` checks you are still inside the room it thinks you are in (`without`): if not, either you are in the next one or the step did not happen. Furniture just over an open join is felt from both sides. Two pieces of one thing that end at the same place are each made a hair bigger than the last (`part` in `src/light/bake.js`), or they fight over who is seen.
