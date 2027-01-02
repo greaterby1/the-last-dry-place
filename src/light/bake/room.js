@@ -1,6 +1,7 @@
 // A whole room, built and lit.
 import { H as H9, RISE, floorY, ceilY } from '../../world/gen/measure.js';
 import { T } from '../../core/size.js';
+import { glow } from '../glow.js';
 import { partsOf } from '../trace.js';
 import { M, CARRY } from '../../world/props.js';
 import { clampIn } from './layout.js';
@@ -896,13 +897,7 @@ export function buildRoom(W, R) {
           ms.quad(...(l.fl ? v.reverse() : v));
         };
       f(l.hl + 0.025, l.hw + 0.025, 0.006, M.metal, [0.1, 0.1, 0.1]);
-      f(
-        l.hl,
-        l.hw,
-        0.014,
-        M.light,
-        on ? l.L.map(v => (v / Math.max(...l.L)) * Math.min(9, 2.4 + Math.max(...l.L) * 0.35)) : [0.0, 0.0, 0.0],
-      );
+      f(l.hl, l.hw, 0.014, M.light, on ? glow(l.L) : [0.0, 0.0, 0.0]);
     }
   if (R.panes)
     for (const p of R.panes) {

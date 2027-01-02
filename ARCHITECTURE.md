@@ -91,6 +91,15 @@ What will need real work, and is not done:
   shape first.
 - **Two very large functions.** `makeReach` and `makeCenti` are made of small functions inside, but those share their variables.
 
+## Rooms that are open to each other
+
+Every room is its own mesh with its own light, so anything that lies across a join has to be agreed on by both sides.
+
+- **Floors.** One open floor has one finish, laid one way: `lead` and `laid` in `world/build/districts.js`. A small floor follows the big one it opens on to.
+- **Blood, growths, lamps in the floor's shine.** `live/joins.js` finds every room a thing reaches and tells it. Something new that can lie on a floor or a wall goes through `reached` too.
+- **Stains in a material.** Take the noise from where the point is in the world (`fb3(vP...)`), not from the wall's own measure.
+- **Nothing in the frame loop draws up the building.** Use `world.beside(R, o)`, or `world.at(x, z, y, 1)`: what is not there yet comes back as null, is asked of a worker, and turns up a moment later. `world.other` and `world.room` will stop the picture while they work.
+
 ## Working on it
 
 `npm install`, then `npm run build` makes `index.html`. `npm run check` checks the layers. `npm run format` tidies the layout.

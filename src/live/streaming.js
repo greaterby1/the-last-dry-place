@@ -1,5 +1,6 @@
 // Loading rooms ahead of you and dropping them behind you.
 import { knit } from '../light/knit.js';
+import { glow } from '../light/glow.js';
 import * as THREE from 'three';
 import { solid } from '../bodies/soldier.js';
 import { S } from '../core/size.js';
@@ -249,6 +250,7 @@ function install(m) {
   const u = {
     uLM: { value: tex },
     uGain: { value: 1 },
+    uIn: { value: !was && vis.has(m.id) ? 0 : 1 }, // somebody is looking at where it will be: it comes out of the haze, not out of nothing
     uAvg: { value: m.avg },
     uN: { value: Math.min(8, R.edges.length) },
     uW: {
@@ -263,7 +265,12 @@ function install(m) {
         8,
       ),
     },
-    uWr: { value: pad(m.surf.slice(2).map(rc), 8) },
+    uWr: {
+      value: pad(
+        m.surf.slice(2).map((s, i) => (R.edges[i].t === 0 ? v4(-1, 0, 0, 0) : rc(s))),
+        8,
+      ),
+    },
     uFr: { value: rc(m.surf[0]) },
     uCr: { value: rc(m.surf[1]) },
     uBox: { value: v4(R.x0, R.z0, 1 / (R.x1 - R.x0), 1 / (R.z1 - R.z0)) },
@@ -286,7 +293,7 @@ function install(m) {
     },
     uLh: { value: new THREE.Vector2(l0?.hl || 1, l0?.hw || 1) },
     uLc: {
-      value: v3(l0 ? l0.L.map(v => (v / Math.max(...l0.L)) * Math.min(9, 2.4 + Math.max(...l0.L) * 0.35)) : [0, 0, 0]),
+      value: v3(l0 ? glow(l0.L) : [0, 0, 0]),
     },
     uWall: { value: v3(R.wall) },
     uWallB: { value: v3(R.wm === M.dado ? R.wallB : [0, 0, 0]) },
