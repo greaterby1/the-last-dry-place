@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { LV, T } from '../core/size.js';
 import { trace } from '../light/trace.js';
+import { inHole } from '../world/gen/measure.js';
 import { game } from '../app/state.js';
 import { world } from '../app/save.js';
 import { camera, uniforms } from './renderer.js';
@@ -211,10 +212,18 @@ export function lookAhead(dt) {
   for (const id of seen) soon.set(id, now);
   for (const [id, t] of soon) if (now - t > 5) soon.delete(id);
 }
+// near the head of a flight your feet are still on it and your eyes are in the room above already
+const eyes = () => {
+  const y = camera.position.y;
+  for (const o of player.R.wells || [])
+    if (o.well.dn === player.R.id && y > o.well.y1 && inHole(o.well, camera.position.x, camera.position.z, 0.3))
+      return world.of(o.well.up) || player.R;
+  return player.R;
+};
 export function look() {
   vis.clear();
   pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-  walk(player.R, pv, camera.position.x, camera.position.z, vis, 0);
+  walk(eyes(), pv, camera.position.x, camera.position.z, vis, 0);
   want = [];
   for (const id of vis) if (!loaded.has(id)) want.push(id);
   for (const [id, L] of loaded) L.g.visible = vis.has(id);

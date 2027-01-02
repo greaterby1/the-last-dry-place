@@ -100,6 +100,15 @@ Every room is its own mesh with its own light, so anything that lies across a jo
 - **Stains in a material.** Take the noise from where the point is in the world (`fb3(vP...)`), not from the wall's own measure.
 - **Nothing in the frame loop draws up the building.** Use `world.beside(R, o)`, or `world.at(x, z, y, 1)`: what is not there yet comes back as null, is asked of a worker, and turns up a moment later. `world.other` and `world.room` will stop the picture while they work.
 
+## Ways between floors
+
+- **The shapes** (straight, landing, well, corkscrew, ramp, switchback, and steep ones for tight spots) are in `world/build/ways.js`, each in its own measure. `LIKES` there says what each kind of place builds, `RUNGS` how often it is only a ladder.
+- **Where one goes** is settled in `world/build/flights.js`: it has to fit on both floors, leave every door reachable (`walks`), keep off other stairs (two near each other are settled in order, and the second keeps clear), join the same parts of the building the plan meant, and would rather stand against a wall. A ladder is for where nothing else fits.
+- **Over the hole you belong to the lower room, beside it to the upper one.** `slide` in `live/collision.js` settles that. Get it wrong and people stand on nothing.
+- **Ramps and corkscrews** are walked on by sums (`R.ramps`, `R.coils`); the `ghost` boxes in them are only for light and heads.
+- **Yellow rooms have no rails.** There `solid` in `world/build/stairs.js` puts up a short papered wall instead. What stands up through a yellow floor is made by the room up there, so that it is in the right light.
+- **After touching any of it:** `npm run build`, then `node tools/stairs-walk.cjs 7` walks up and down every one near the start, in the middle and along both sides.
+
 ## Working on it
 
 `npm install`, then `npm run build` makes `index.html`. `npm run check` checks the layers. `npm run format` tidies the layout.

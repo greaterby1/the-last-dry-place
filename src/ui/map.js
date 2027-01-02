@@ -57,12 +57,17 @@ export function mapRoom(M, R) {
     ]);
   }
   const u = [];
-  for (const s of R.stairs || []) u.push([cents(s.foot.x), cents(s.foot.z), cents(s.top.x), cents(s.top.z)]);
+  for (const s of R.stairs || [])
+    if (!s.well) u.push([cents(s.foot.x), cents(s.foot.z), cents(s.top.x), cents(s.top.z)]);
   for (const w of R.wells || [])
     if (!w.ladder) {
-      const a = w.well.way[0],
-        b = w.well.way[w.well.way.length - 1];
-      u.push([cents(a[0]), cents(a[2]), cents(b[0]), cents(b[2])]);
+      // every length of it, leaving out the landings. A corkscrew by quarters
+      const L = w.well.way.filter((_, i) => w.well.shape !== 'corkscrew' || i % 3 === 2);
+      for (let i = 1; i < L.length; i++) {
+        const a = L[i - 1],
+          b = L[i];
+        if (Math.abs(b[1] - a[1]) > 0.4) u.push([cents(a[0]), cents(a[2]), cents(b[0]), cents(b[2])]);
+      }
     } else if (w.well.up === R.id) u.push([cents(w.well.x), cents(w.well.z)]);
   for (const l of R.ladders || []) u.push([cents(l.x), cents(l.z)]);
   M.r[R.id] = {

@@ -699,7 +699,7 @@ export function dress0(R, r, start) {
   }
   R.props.push(...R.struct);
   R.old =
-    !R.fluid && Math.hypot(R.x - 18, R.z - 18) > 30 && r.p(0.045)
+    !R.fluid && Math.hypot(R.x - 18, R.z - 18) > 30 && r.p(0.031)
       ? { x: R.x + r.r(-1, 1), z: R.z + r.r(-1, 1), r: r.r(0.4, 1.3) }
       : null; // something was here, once
   // things that aren't furniture
@@ -707,7 +707,7 @@ export function dress0(R, r, start) {
     far = !R.camp && Math.hypot(R.x - 18, R.z - 18) > 46;
   R.leak = far && R.area > 14 && f.p(0.0165) ? { x: R.x, z: R.z, r: Math.min(R.wid * 0.3, f.r(0.8, 2.2)) } : null;
   R.fluid =
-    far && !R.leak && f.p(0.036)
+    far && !R.leak && f.p(0.025)
       ? (() => {
           const e = f.pick(R.edges),
             t = f.r(0.2, 0.8),
@@ -717,7 +717,7 @@ export function dress0(R, r, start) {
           return { x, z, y: up ? ceilY(R, x, z) : H(x, z) + 0.4, r: f.r(0.9, 2.3) };
         })()
       : null;
-  R.nest = far && !R.lev && (R.fluid ? f.p(0.26) : f.p(0.004));
+  R.nest = far && !R.lev && (R.fluid ? f.p(0.37) : f.p(0.004));
   R.figure = far && !R.nest && !R.leak && f.p(0.02);
   R.lost = far && !R.nest && !R.figure && !R.leak && R.area > 9 && f.p(0.012);
   if (R.harbor) harbor(R, rng(R.rs + 885), wall);

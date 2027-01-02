@@ -1,7 +1,7 @@
 // One fixed step of the game.
 import { lasts } from '../bodies/kill.js';
 import { carry as bear } from '../bodies/soldier.js';
-import { ceilY, inHole } from '../world/gen/measure.js';
+import { headY, inHole } from '../world/gen/measure.js';
 import { within } from '../light/trace.js';
 import * as sound from '../sound/audio.js';
 import { game } from '../app/state.js';
@@ -315,7 +315,7 @@ export function sim(dt) {
     uz = m ? (fz * f + fx * s) / Math.max(1, m) : 0;
   // you duck by yourself for low doors and low ceilings
   let low = keys.KeyC || crT;
-  let head = ceilY(player.R, player.x, player.z) - player.y;
+  let head = headY(player.R, player.x, player.z) - player.y;
   for (const o of player.R.occ || [])
     if (
       o[6] > player.y + (player.crouch > 0.5 ? 0.6 : 0.9) &&

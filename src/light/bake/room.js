@@ -896,8 +896,15 @@ export function buildRoom(W, R) {
       if (!p.hang || p.both) face(0, 0, -1, (u, v) => [X(1 - u, -b), Y(v), -b], 2 * a, hh);
     }
     if (b * hh > 0.0004) {
-      if (!m1) face(1, 0, 0, (u, v) => [a, Y(v), Z(1 - u)], 2 * b, hh);
-      if (!m0) face(-1, 0, 0, (u, v) => [-a, Y(v), Z(u)], 2 * b, hh);
+      if (q.fan) {
+        // the two long sides of a wedge
+        const l = Math.hypot(1, m1);
+        face(1 / l, 0, -m1 / l, (u, v) => [X(1, Z(1 - u)), Y(v), Z(1 - u)], 2 * b, hh);
+        face(-1 / l, 0, -m1 / l, (u, v) => [X(0, Z(u)), Y(v), Z(u)], 2 * b, hh);
+      } else {
+        if (!m1) face(1, 0, 0, (u, v) => [a, Y(v), Z(1 - u)], 2 * b, hh);
+        if (!m0) face(-1, 0, 0, (u, v) => [-a, Y(v), Z(u)], 2 * b, hh);
+      }
     }
     if (a * b > 0.0002) {
       face(0, 1, 0, (u, v) => [X(u, Z(1 - v)), y0 + hh, Z(1 - v)], 2 * a, 2 * b);
