@@ -292,8 +292,26 @@ export function makeMass(X) {
         F.places.delete(K.id);
       }
     }
+    spread();
     body = body.filter(c => c.on && !c.gone);
     skin.stain(F.all.values());
+  }
+  // what runs ahead of it is drawn in the rooms next to where it is as well, or it would stop at the join
+  let told = new Set();
+  function spread() {
+    const now = new Set();
+    for (const K of F.places.values())
+      if (K.cells.length && !K.o)
+        for (const o of K.R.opens) {
+          const N = o.pass && X.W.beside(K.R, o),
+            L = N && X.loaded.get(N.id);
+          if (!L || F.places.has(N.id) || Math.abs(N.lo - K.R.lo) > 0.3) continue;
+          now.add(N.id);
+          L.u.uMs.value.set(0, N.lo, 0, 1);
+          L.u.uMk.value = 1;
+        }
+    for (const id of told) if (!now.has(id) && !F.places.has(id) && X.loaded.has(id)) X.loaded.get(id).u.uMk.value = 0;
+    told = now;
   }
   function settle(dt) {
     for (const K of F.places.values()) K.deep = 0;
@@ -318,6 +336,7 @@ export function makeMass(X) {
       skin.end(K);
     }
     F.clear();
+    spread();
     body = [];
     birth = null;
   }

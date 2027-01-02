@@ -82,7 +82,7 @@ export function makeChalk({ W, P, M, scene, loaded, ambAt, mk }) {
     const o = link(A, B);
     if (o) return step(A, B, o);
     for (const q of A.opens) {
-      const N = q.pass && W.other(A, q),
+      const N = q.pass && W.beside(A, q),
         p = N && N !== B && link(N, B);
       if (p) {
         step(A, N, q);

@@ -22,7 +22,8 @@ export function dress0(R, r, start) {
     pc = d.pick(P.c),
     own = r.p(0.05) && !joined(R);
   R.wall = own ? r.pick(P.w) : pw;
-  [R.fm, R.fc] = own ? r.pick(P.f) : pf;
+  if (own) r.pick(P.f);
+  [R.fm, R.fc] = pf; // a wall can be painted again. Nobody lays one room a different floor
   [R.cm, R.cc] = pc;
   if (R.D === 'hood' && R.role === 'house') R.kind = 'home';
 

@@ -205,6 +205,7 @@ export function buildRoom(W, R) {
     if (!R.flat) for (let s = 1; s < e.len; s++) cu.push(s);
     cu.sort((a, b) => a - b);
     const pos = s => [e.ax + e.ux * s, e.az + e.uz * s],
+      s9 = e.ax * e.ux + e.az * e.uz, // measured from the same place for every piece of one wall, so the paper does not start again
       V = (s, y, d = 0) => {
         const [x, z] = pos(s + d);
         return ms.vert(
@@ -217,7 +218,7 @@ export function buildRoom(W, R) {
           uvS(2 + k, s / e.len, Math.max(0, (y - R.lo) / (R.yt - R.lo))),
           R.wm,
           R.wall,
-          s,
+          s + s9,
           y - H(x, z),
         );
       };

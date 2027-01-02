@@ -29,7 +29,7 @@ export function flood(R, x, z, max, walk, legs, dry, stop) {
       )
         continue;
       if (legs && !crosses(A, px, pz, o.x, o.z)) continue;
-      const N = world.other(A, o);
+      const N = game.wait ? world.other(A, o) : world.beside(A, o);
       if (!N || (dry && N.camp)) continue;
       const e = d + (N.lev !== A.lev ? 4 : 0) + Math.hypot(o.x - px, o.z - pz) + 0.01,
         k = m.get(N.id);

@@ -91,7 +91,7 @@ export function look() {
         d = Math.min(d + 0.03, y1);
       }
       if (c > a && d > b) {
-        const N = world.room(id);
+        const N = world.beside(R, { a: R.id, b: id });
         if (N) rec(N, a, b, c, d, dep + 1, key);
       }
     }
@@ -138,7 +138,7 @@ export function look() {
           d = Math.min(d + m, y1);
         }
         if (c <= a || d <= b) continue;
-        const N = world.other(R, o);
+        const N = game.wait ? world.other(R, o) : world.beside(R, o);
         if (N) rec(N, a, b, c, d, dep + 1, o.id);
       }
     }

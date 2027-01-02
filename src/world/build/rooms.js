@@ -7,7 +7,7 @@ import { spotOf } from '../plans.js';
 import { AIR, NARROW, area, both } from './outline.js';
 import { inside, lidAt, openings, tall, through, yAt } from './joints.js';
 import { floor, idOf, under } from './floors.js';
-import { SELLS, WET, district, height, sky } from './districts.js';
+import { SELLS, WET, district, height, laid, sky } from './districts.js';
 import { flight, holesIn } from './flights.js';
 import { banister, climb, few, lip } from '../build.js';
 
@@ -195,7 +195,11 @@ export function room(P, ci, cj) {
   const wid = Math.min(b - a, d - c),
     len = Math.max(b - a, d - c),
     D = kind === 'camp' ? 'office' : kind,
-    dh = district(kind, P.at.x, P.at.z, k),
+    first = laid(P, q => openings(q).flatMap(l => l.map(o => o.q))),
+    lie = first.lie || P.lie,
+    // the finish goes by the piece of land, so a hall and the rooms off it are done the same
+    land0 = first.F.who.t?.m || first.at,
+    dh = district(kind, land0.x, land0.z, k),
     slim = (wid < 2.9 && len > wid * 2.2) || (NARROW[P.role] && wid < 3.2),
     rs = hash(ci, cj, 52, n),
     bare =
@@ -232,8 +236,8 @@ export function room(P, ci, cj) {
     odd: kind === 'gap' || P.role === 'crawl' ? 'low' : '',
     struct: [],
     block: [],
-    fx: P.lie ? P.lie[0] : ux,
-    fz: P.lie ? P.lie[1] : uz,
+    fx: lie ? lie[0] : ux,
+    fz: lie ? lie[1] : uz,
     stairs: [],
     ramps: [],
     ladders: [],

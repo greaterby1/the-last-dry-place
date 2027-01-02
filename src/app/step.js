@@ -10,6 +10,7 @@ import { camera, renderer, scene, uniforms } from '../render/renderer.js';
 import { castTorch, mFin, meter, present, size, stare, viewfinder } from '../render/frame.js';
 import { ahead, feed, flip, nB, nextBody, pool, redo, unload, warmQ } from '../live/streaming.js';
 import { bodies, doors, loaded, pending, ents, torch, vis, player } from '../live/here.js';
+import { grow } from '../live/joins.js';
 import { DR, flood, seen } from '../live/distances.js';
 import { ambAt, haunt } from '../render/lamps.js';
 import { far, look, want } from '../render/visibility.js';
@@ -260,7 +261,7 @@ function flickerLamps(dt) {
       L.gain += (f - L.gain) * Math.min(1, dt * 26);
     }
     L.u.uGain.value = L.gain * (L.dim ?? 1) * (L.low ?? 1);
-    if (L.R.fluid) L.u.uFlA.value = 1 + Math.min(0.6, (uniforms.uT.value - L.born) * 0.004);
+    if (L.grows.length) grow(L);
   }
 }
 
@@ -326,7 +327,7 @@ function showShadows(dt) {
         const c = d.m.position,
           x = c.x + Math.cos(d.m.rotation.y) * 0.5,
           z = c.z - Math.sin(d.m.rotation.y) * 0.5,
-          R = world.at(x, z, c.y + 0.3) || world.room(d.o.a) || player.R;
+          R = world.at(x, z, c.y + 0.3, 1) || world.room(d.o.a) || player.R;
         if (loaded.has(R.id)) {
           ambAt(R, x, c.y + 1.1, z, d.m.material.uniforms.uAmb.value, d.lit ? 0.5 : 1);
           d.lit = 1;
