@@ -38,6 +38,7 @@ import { die, next } from './life.js';
 import { guard } from '../game.js';
 import { lower } from './inhand.js';
 import { ran, topSpeed } from './fear.js';
+import { LEDGE, SAFE, fallen, harm, speedAt } from './falling.js';
 
 // ---- loop
 export const ftm = [];
@@ -277,6 +278,23 @@ function tickCreatures(dt) {
     });
 }
 
+// However you came to be in the air, this is how it ends.
+function landed(v, floor) {
+  player.y = floor;
+  player.air = player.vy = 0;
+  player.thump = 0.5;
+  if (v <= SAFE || !player.alive) {
+    player.dip = Math.min(0.2, v * 0.035);
+    sound.step(player.R.fm, 0.9);
+    return;
+  }
+  sound.distant('slam', { x: player.x, y: player.y, z: player.z, d: 1, hops: 0.6 });
+  lose(harm(v));
+  player.hurt = Math.max(player.hurt, clamp((v - SAFE) / 12, 0, 0.5));
+  player.dip = Math.min(0.8, v * 0.07);
+  note('landed hard');
+}
+
 export function sim(dt) {
   {
     const t = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0),
@@ -359,10 +377,6 @@ export function sim(dt) {
       0.4,
     );
   if (player.thump > 0) player.thump -= dt;
-  if (player.air && (player.grab || player.hid || !player.alive)) {
-    player.air = 0;
-    player.vy = 0;
-  }
   {
     if (player.alive && player.R.air && !player.R.pit && player.y < player.R.lo - 0.02) {
       const u = player.R.under,
@@ -420,7 +434,7 @@ export function sim(dt) {
         player.z += ld.nz * b;
       }
     }
-    /* there may be no wall behind it to stop you */ player.vy = 0;
+    /* there may be no wall behind it to stop you */ player.vy = player.air = 0;
     const py = player.y,
       cr = player.lad > 0.2 ? 1.15 : player.lad < -0.2 ? -1.5 : 0;
     player.y = clamp(player.y + cr * dt, fy, ld.y1 + 0.02);
@@ -435,33 +449,23 @@ export function sim(dt) {
       player.x -= ld.ux * a * Math.min(1, dt * 4);
       player.z -= ld.uz * a * Math.min(1, dt * 4);
     }
-  } else if (player.air) {
-    player.vy += 14 * dt;
-    if (player.vy < 0 && head < 1.8) player.vy = 0;
-    player.y -= player.vy * dt;
-    if (player.vy > 0 && player.y <= fy) {
-      player.y = fy;
-      player.air = 0;
-      player.dip = Math.min(0.2, player.vy * 0.035);
-      player.vy = 0;
-      player.thump = 0.5;
-      sound.step(player.R.fm, 0.9);
-    }
-  } else if (player.y > fy + 0.5) {
-    player.vy = (player.vy || 0) + 14 * dt;
-    player.y = Math.max(fy, player.y - player.vy * dt);
-    if (player.y === fy) {
-      if (player.vy > 5) {
-        sound.distant('slam', { x: player.x, y: player.y, z: player.z, d: 1, hops: 0.6 });
-        lose((player.vy - 5) * 4);
-        player.hurt = Math.max(player.hurt, clamp((player.vy - 5) / 12, 0, 0.5));
-        player.dip = Math.min(0.8, player.vy * 0.07);
-      }
-      player.vy = 0;
-    }
   } else {
-    player.vy = 0;
-    player.y = player.y > fy ? Math.max(fy, player.y - dt * 4) : fy;
+    if (!player.air && player.y > fy + LEDGE) {
+      player.air = 1;
+      player.vy = 0;
+    }
+    if (!player.air) {
+      player.vy = 0;
+      player.y = fy; // your feet are on the floor. What softens a step is further down, and is only for your eyes
+    } else {
+      if (player.vy < 0 && (head < 1.8 || !free)) player.vy = 0;
+      const [down, vy] = fallen(player.vy, dt);
+      if (vy > 0 && player.y - down <= fy) landed(speedAt(player.vy, player.y - fy), fy);
+      else {
+        player.y -= down;
+        player.vy = vy;
+      }
+    }
   }
   // stairs are a lot of small jumps. Your knees take them up, so your eyes go up in one line
   if (player.vy || Math.abs(player.y - player.sy) > 0.8) {

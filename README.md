@@ -40,7 +40,7 @@ The movers wear white. They come through in pairs with cots, a blanket and a lam
 ## The lie of the land
 
 The building is made of big areas, each a couple of minutes to walk straight across: offices, homes, a hotel, a school-like warren, archives, shops, shafts,
-(supermarkets with every lane closed, petrol stations under a ceiling, shuttered shopfronts), blank white rooms, and the yellow rooms, with their half walls and carpeted slopes, which go up a storey and down as well as on. There are no railings in the yellow rooms: at the edge of a drop there is a short papered wall, or nothing at all, and you can walk straight off it. The yellow always starts a short walk east of the camp. Some of the homes and hotels are built around a courtyard: lawns, paths and five storeys of windows, all of it indoors.
+(supermarkets with every lane closed, petrol stations under a ceiling, shuttered shopfronts), blank white rooms, and the yellow rooms, with their half walls and carpeted slopes, which go up a storey and down as well as on. There are no railings in the yellow rooms: at the edge of a drop there is a short papered wall, or nothing at all, and you can walk straight off it. A fall of one storey costs about 21 of your 100 health and two about 40, however you came to fall (`src/player/falling.js`). The yellow always starts a short walk east of the camp. Some of the homes and hotels are built around a courtyard: lawns, paths and five storeys of windows, all of it indoors.
 
 ## Wrong places
 
