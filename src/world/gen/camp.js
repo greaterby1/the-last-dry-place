@@ -4,6 +4,18 @@ import { H1, ceilY, floorY, inside } from './measure.js';
 
 export function clearStairs(R) {
   if (!R.foot.length) return;
+  // nothing hangs in the way of one either
+  const own = new Set(R.struct),
+    hung = p =>
+      (p.up || (p.y || 0) > R.lo + 1.2) &&
+      !own.has(p) &&
+      p.k !== 'column' &&
+      R.foot.some(
+        f =>
+          f.well &&
+          Math.abs((p.x - f.x) * f.ux + (p.z - f.z) * f.uz) < f.hx + big(p) &&
+          Math.abs(-(p.x - f.x) * f.uz + (p.z - f.z) * f.ux) < f.hz + big(p),
+      );
   const big = p => (({ table: 0.95, desk: 0.75, sofa: 0.9, bed: 0.95, boxes: 0.6 })[p.k] || 0.33) * (p.s || 1),
     under = p =>
       !p.hang &&
@@ -16,7 +28,8 @@ export function clearStairs(R) {
           Math.abs((p.x - f.x) * f.ux + (p.z - f.z) * f.uz) < f.hx + big(p) &&
           Math.abs(-(p.x - f.x) * f.uz + (p.z - f.z) * f.ux) < f.hz + big(p),
       ),
-    out = R.props.filter(p => under(p) && p.y < floorY(R, p.x, p.z) + 0.3);
+    low = (R.props = R.props.filter(p => !hung(p))),
+    out = low.filter(p => under(p) && p.y < floorY(R, p.x, p.z) + 0.3);
   if (out.length)
     R.props = R.props.filter(
       p =>

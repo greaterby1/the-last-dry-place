@@ -1,5 +1,6 @@
 // Moving without going through anything.
 import { floorY, inHole } from '../world/gen/measure.js';
+import { coilY } from '../world/build/ways.js';
 import { T } from '../core/size.js';
 import { occluders } from '../light/trace.js';
 import { clamp, world } from '../app/save.js';
@@ -9,7 +10,12 @@ import { player } from './here.js';
 // ---- movement and collision, shared by you and everything else
 export function top(R, x, z, m, y, up) {
   // the highest thing underfoot that could be stepped onto from height y
-  let t = floorY(R, x, z);
+  const t = floorY(R, x, z);
+  return Math.max(t, decks(R, x, z, m, y, up, t));
+}
+// the same, leaving out the floor
+function decks(R, x, z, m, y, up, t = -1e9) {
+  for (const q of R.coils || []) t = Math.max(t, coilY(q, x, z, y + up));
   for (const q of R.ramps) {
     const px = x - q.x,
       pz = z - q.z,
@@ -28,6 +34,8 @@ export function top(R, x, z, m, y, up) {
   }
   return t;
 }
+// at the head of a flight, above the ceiling of the room it came from. That room's walls end below your feet, and the rails are what keep you in
+const risen = b => b.R.wells?.some(({ well: h }) => b.R.id === h.dn && b.y > h.y1 - 0.5 && inHole(h, b.x, b.z, 0.05));
 // does this wall stop at a corner where the next side is open
 const without = (R, x, z, m) => R.edges.some(e => (x - e.ax) * e.nx + (z - e.az) * e.nz < -m);
 export function slide(b, dx, dz, r, h, wmin, climb = 0.45) {
@@ -74,7 +82,8 @@ export function slide(b, dx, dz, r, h, wmin, climb = 0.45) {
     b.z += dz / n;
     const y = Math.max(b.y, floorY(b.R, b.x, b.z));
     let by = null;
-    for (let it = 0; it < 2; it++)
+    const up = risen(b);
+    for (let it = up ? 2 : 0; it < 2; it++)
       for (const e of b.R.edges) {
         const d = (b.x - e.ax) * e.nx + (b.z - e.az) * e.nz;
         if (d >= r) continue;
@@ -140,7 +149,7 @@ export function slide(b, dx, dz, r, h, wmin, climb = 0.45) {
             for (const o of N.occ || occluders(N)) push(o, y2);
             if (climb < 1) for (const o of N.block) if (o[8] !== 3 && !o.hole) push(o, y2);
           } /* what stands just over the join, in the other half of the same floor */
-    if (without(b.R, b.x, b.z, 0.16)) {
+    if (!up && without(b.R, b.x, b.z, 0.16)) {
       let N = null;
       for (const o of b.R.opens)
         if (o.pass && !shut(o) && Math.hypot(o.x - b.x, o.z - b.z) < o.hw + 1) {
@@ -160,12 +169,19 @@ export function slide(b, dx, dz, r, h, wmin, climb = 0.45) {
     if (b.R.wells)
       for (const o of b.R.wells) {
         const h = o.well;
+        if (Math.abs(b.y - h.y1) > climb + 0.3 && !(b.R.id === h.up && b.y < h.y1)) continue;
+        // over the hole you are on what comes up through it, unless the next flight has begun and you are on that. Beside it you are on the floor
+        const over = inHole(h, b.x, b.z);
         if (b.R.id === h.up) {
-          if (inHole(h, b.x, b.z, -0.28) && b.y < h.y1 + 0.3) {
+          if (over && b.y < h.y1 + 0.3 && decks(b.R, b.x, b.z, 0.02, b.y, climb) < h.y1 + 0.03) {
             b.R = world.room(h.dn);
             break;
           }
-        } else if (b.y > h.y1 - 0.16 && !inHole(h, b.x, b.z, -0.24) && Math.hypot(b.x - h.x, b.z - h.z) < h.hx + 1) {
+        } else if (
+          b.y > h.y1 - 0.24 &&
+          inHole(h, b.x, b.z, 0.6) &&
+          (!over || decks(world.room(h.up), b.x, b.z, 0.02, b.y, climb) > h.y1 + 0.03)
+        ) {
           b.R = world.room(h.up);
           break;
         }

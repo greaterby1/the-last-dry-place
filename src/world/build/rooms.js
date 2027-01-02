@@ -2,13 +2,13 @@
 import { hash, hash01 } from '../../core/rng.js';
 import { LV } from '../../core/size.js';
 import { lay } from '../levels.js';
-import { land, mallStairs } from '../fold.js';
+import { land } from '../fold.js';
 import { spotOf } from '../plans.js';
 import { AIR, NARROW, area, both } from './outline.js';
 import { inside, lidAt, openings, tall, through, yAt } from './joints.js';
 import { floor, idOf, under } from './floors.js';
 import { SELLS, WET, district, height, laid, sky } from './districts.js';
-import { flight, holesIn } from './flights.js';
+import { flight, goesOn, holesIn, planned } from './flights.js';
 import { banister, climb, few, lip } from '../build.js';
 
 export function room(P, ci, cj) {
@@ -322,12 +322,12 @@ export function room(P, ci, cj) {
   R.under = P.under.length ? P.under.map(o => ({ id: idOf(o.R), p: o.p })) : null;
   // the way up and the way down
   const who = F.who,
-    st = F.link ? [] : who.t ? F.stairs : mallStairs(who.m, k);
+    st = F.link ? [] : planned(who, k);
   for (const s of st) {
     if (s.ramp) continue;
     const f = flight(who, s, s.d > 0 ? k : k - 1);
     if (!f || (s.d > 0 ? f.low : f.up) !== P) continue;
-    climb(R, f, s.d > 0, idOf(f.low), idOf(f.up));
+    climb(R, f, s.d > 0, idOf(f.low), idOf(f.up), goesOn(who, s, f));
   }
   if (!F.link) for (const s of F.steps) if (under(F, s.x + s.dx * 0.3, s.z + s.dz * 0.3) === P) few(R, s, base);
   for (const e of R.edges)

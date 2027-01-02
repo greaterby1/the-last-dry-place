@@ -2,7 +2,7 @@
 import { M as MAT } from '../props.js';
 import { HALF } from './outline.js';
 import { height } from './districts.js';
-import { DROP, WIDE } from './flights.js';
+import { DROP, spot } from './flights.js';
 
 // ---- the carpentry. Boxes, and as few as will do
 export const MET = [0.16, 0.16, 0.165],
@@ -40,7 +40,20 @@ function rungs(R, f, from, lo, up) {
     s = -f.dz,
     at = (a, b) => [f.x + f.dx * a - f.dz * b, f.z + f.dz * a + f.dx * b],
     yaw = Math.atan2(-f.dz, f.dx),
-    hole = { x: f.x, z: f.z, c, s, hx: DROP, hz: DROP, up, dn: lo, y1: f.y1, y0: f.y0 + height(f.low), flight: 1 },
+    hole = {
+      x: f.x,
+      z: f.z,
+      c,
+      s,
+      hx: DROP,
+      hz: DROP,
+      up,
+      dn: lo,
+      y1: f.y1,
+      y0: f.y0 + height(f.low),
+      top: f.y1 + height(f.up),
+      flight: 1,
+    },
     [hx, hz] = at(DROP, 0),
     [ox, oz] = at(DROP + 0.5, 0),
     o = {
@@ -74,7 +87,17 @@ function rungs(R, f, from, lo, up) {
     [hx, f.y1, hz],
     [ox, f.y1, oz],
   ];
-  R.foot.push({ x: f.x, z: f.z, ux: f.dx, uz: f.dz, hx: DROP + 0.75, hz: DROP + 0.3, y0: f.y0 - 0.2, y1: f.y1 + 1.5 });
+  R.foot.push({
+    x: f.x,
+    z: f.z,
+    ux: f.dx,
+    uz: f.dz,
+    hx: DROP + 1,
+    hz: DROP + 0.35,
+    y0: f.y0 - 0.2,
+    y1: f.y1 + 1.5,
+    well: 1,
+  });
   if (from) {
     hole.y0 = R.c0;
     const L = f.y1 - f.y0,
@@ -94,6 +117,15 @@ function rungs(R, f, from, lo, up) {
       q = [],
       w = DROP + 0.03;
     for (const g of [-1, 1]) bar(p, -DROP, DROP, f.y1, f.y1, g * w);
+    // the ladder comes up through the floor, wide enough to step off between its two sides
+    for (const g of [-1, 1]) {
+      const C = [0.42, 0.43, 0.42];
+      p.push(
+        { x: DROP - 0.02, y: f.y1, z: g * 0.36, w: 0.035, h: 1.1, d: 0.035, m: MAT.metal, c: C },
+        { x: DROP + 0.12, y: f.y1 + 1.08, z: g * 0.36, w: 0.3, h: 0.035, d: 0.035, m: MAT.metal, c: C },
+        { x: DROP + 0.25, y: f.y1, z: g * 0.36, w: 0.035, h: 1.1, d: 0.035, m: MAT.metal, c: C },
+      );
+    }
     bar(q, -DROP, DROP, f.y1, f.y1, -w, 0);
     R.struct.push(frame(f.x, f.z, yaw, p), frame(f.x, f.z, yaw + Math.PI / 2, q));
     const box = (a, b, w, d, only) => {
@@ -106,43 +138,92 @@ function rungs(R, f, from, lo, up) {
     box(0, 0, DROP * 2, DROP * 2, 1);
   }
 }
-const LIPS = 0.1; // how thin the floor is where the slope meets it
-export function climb(R, f, from, lo, up) {
-  if (f.turn) return rungs(R, f, from, lo, up); // local x runs up the stairs
-  const yaw = Math.atan2(-f.dz, f.dx),
-    c = f.dx,
-    s = -f.dz,
-    at = i => [f.x + f.dx * i, f.z + f.dz * i],
-    H = f.y1 - f.y0,
-    half = (f.run - f.cut) / 2,
-    [hx, hz] = at(f.cut + half),
+const LIPS = 0.1, // how thin the floor is where the slope meets it
+  SLAB = 0.14; // how thick a ramp is
+// a rail from one point to another, and what stops you walking through it.
+// how: 0 stands on what it stands on. 2 goes down to the floor as well. 3 is over somebody's head. Otherwise it goes down as long as there is no room to walk under
+function rail(R, f, p, [x0, y0, z0, x1, y1, z1, how = 1]) {
+  const L = Math.hypot(x1 - x0, z1 - z0),
+    ux = (x1 - x0) / L,
+    uz = (z1 - z0) / L,
+    sl = (y1 - y0) / L,
+    yaw = Math.atan2(-uz, ux),
+    at = t => [x0 + ux * t, z0 + uz * t];
+  for (const h of [0.95, 0.48]) {
+    const t = h > 0.9 ? 0.05 : 0.025;
+    p.push({
+      x: (x0 + x1) / 2,
+      y: f.y0 + (y0 + y1) / 2 + h,
+      z: (z0 + z1) / 2,
+      w: L + (sl ? 0 : 0.03),
+      h: t,
+      d: t,
+      yaw,
+      m: MAT.metal,
+      c: MET,
+      sh: sl,
+    });
+  }
+  const n = Math.max(1, Math.round(L / 1.4));
+  for (let i = L < 0.5 ? 1 : 0; i <= n; i++) {
+    const [x, z] = at((L * i) / n);
+    p.push({ x, y: f.y0 + y0 + (sl * L * i) / n, z, w: 0.035, h: 0.95, d: 0.035, yaw, m: MAT.metal, c: MET });
+  }
+  const m = Math.ceil(L / 0.6),
+    X = f.dx * ux - f.dz * uz,
+    Z = f.dz * ux + f.dx * uz;
+  for (let i = 0; i < m; i++) {
+    const a = y0 + (sl * L * i) / m,
+      b = y0 + (sl * L * (i + 1)) / m,
+      u = Math.min(a, b) - (how ? (how === 3 ? 0.3 : 0.45) : 0),
+      [x, z] = spot(f, ...at((L * (i + 0.5)) / m));
+    R.block.push([
+      x,
+      z,
+      X,
+      -Z,
+      L / m / 2,
+      0.03,
+      f.y0 + (how === 2 || (how === 1 && u < 1.65) ? 0 : u),
+      f.y0 + Math.max(a, b) + 0.9,
+    ]);
+  }
+}
+// where it comes out above, and everything that room has to know
+function hatch(R, f, lo, up, from) {
+  const W = f.W,
+    [a0, a1, b0, b1] = W.hole,
+    [hx, hz] = spot(f, (a0 + a1) / 2, (b0 + b1) / 2),
+    way = (f.on && W.join ? [...W.join, ...W.way.slice(1)] : W.way).map(([x, y, z]) => {
+      const [X, Z] = spot(f, x, z);
+      return [X, f.y0 + y, Z];
+    }),
+    out = way[way.length - 1],
+    [ox, oz] = [f.dx * W.out[0] - f.dz * W.out[1], f.dz * W.out[0] + f.dx * W.out[1]],
     hole = {
       x: hx,
       z: hz,
-      c,
-      s,
-      hx: half,
-      hz: WIDE + 0.04,
+      c: f.dx,
+      s: -f.dz,
+      hx: (a1 - a0) / 2,
+      hz: (b1 - b0) / 2,
       up,
       dn: lo,
       y1: f.y1,
-      y0: f.y0 + height(f.low),
-      head: { x: f.x + f.dx * f.run, z: f.z + f.dz * f.run, dx: f.dx, dz: f.dz },
+      y0: from ? R.c0 : f.y0 + height(f.low),
+      top: f.y1 + height(f.up),
       flight: 1,
-      way: [[...at(-0.5)], [...at(0)], [...at(f.run)], [...at(f.run + 0.5)]].map(([x, z], i) => [
-        x,
-        i < 2 ? f.y0 : f.y1,
-        z,
-      ]),
+      shape: W.shape,
+      way,
     };
   const o = {
     id: 'w' + lo + '~' + up,
     base: f.y1,
-    x: hole.head.x,
-    z: hole.head.z,
-    ux: -f.dz,
-    uz: f.dx,
-    hw: WIDE,
+    x: out[0] - ox * 0.5,
+    z: out[2] - oz * 0.5,
+    ux: -oz,
+    uz: ox,
+    hw: 0.5,
     yf: f.y1,
     y0: f.y1,
     y1: f.y1 + 2,
@@ -160,104 +241,175 @@ export function climb(R, f, from, lo, up) {
   };
   R.opens.push(o);
   R.wells.push(o);
-  const [mx, mz] = at(f.run / 2);
-  if (from) {
-    const n = Math.round(H / 0.19),
-      rs = H / n,
-      tr = f.run / n,
-      [m, cc] = tread(R),
-      p = [];
-    hole.y0 = R.c0;
-    for (let i = 0; i < n; i++)
-      p.push({ x: (i + 0.5) * tr, y: f.y0 + i * rs, z: 0, w: tr, h: rs, d: WIDE * 2 - 0.06, m, c: cc, deck: 1 });
-    for (const g of [-1, 1]) {
-      p.push({
-        x: f.run / 2,
-        y: f.y0 + H / 2 - 0.14,
-        z: g * (WIDE - 0.02),
-        w: f.run,
-        h: 0.2,
-        d: 0.05,
-        m: MAT.metal,
-        c: MET,
-        sh: H / f.run,
-      });
-      bar(p, 0.1, f.run - 0.04, f.y0 + rs, f.y1, g * (WIDE - 0.03));
-    }
-    R.struct.push(frame(f.x, f.z, yaw, p));
-    // your head gets to the ceiling well before the hole in the floor above begins. So the ceiling is cut back over the lower steps, and slopes up to meet it
-    const c0 = R.c0 - f.y0,
-      x0 = Math.max(0.12, ((c0 - 2.02) * f.run) / H);
-    if ((hole.lip = x0 < f.cut - 0.05)) {
-      const m = (x0 + f.cut) / 2,
-        [sx, sz] = at(m);
-      (R.slots ||= []).push({ x: sx, z: sz, c, s, hx: (f.cut - x0) / 2, hz: hole.hz, y0: R.c0, y1: f.y1 - LIPS });
-    }
-    R.gaps.push(hole);
-    const [fx, fz] = at(-0.45),
-      [tx, tz] = at(f.run + 0.3);
-    R.stairs.push({ foot: { x: fx, z: fz }, top: { x: tx, z: tz }, y: f.y1 });
-    R.foot.push({
-      x: mx,
-      z: mz,
-      ux: f.dx,
-      uz: f.dz,
-      hx: f.run / 2 + 0.8,
-      hz: WIDE + 0.35,
-      y0: f.y0 - 0.2,
-      y1: f.y1 + 1,
-    });
-    const [bx, bz] = at(f.run / 2 + 0.3);
-    R.block.push([bx, bz, c, s, f.run / 2 - 0.3, WIDE, f.y0, f.y0 + 1.5, 3]);
-    for (const g of [-1, 1])
-      for (let i = 0; i < 6; i++) {
-        const L = f.run - 0.7,
-          a = 0.35 + (L * i) / 6,
-          w = a + L / 6,
-          u = f.y0 + (H * a) / f.run - 0.45,
-          [qx, qz] = at((a + w) / 2);
-        R.block.push([
-          qx - f.dz * g * (WIDE + 0.02),
-          qz + f.dx * g * (WIDE + 0.02),
-          c,
-          s,
-          L / 12,
-          0.03,
-          u - f.y0 < 1.65 ? f.y0 : u,
-          f.y0 + (H * w) / f.run + 0.9,
-        ]);
-      }
-  } // you can walk under the high end of it
-  else {
-    hole.lip = Math.max(0.12, ((height(f.low) - 2.02) * f.run) / H) < f.cut - 0.05;
+  return hole;
+}
+const rect = (R, f, [a, b, c, d], m, y0, y1) => {
+  const [x, z] = spot(f, (a + b) / 2, (c + d) / 2);
+  R.foot.push({ x, z, ux: f.dx, uz: f.dz, hx: (b - a) / 2 + m, hz: (d - c) / 2 + m, y0, y1, well: 1 });
+};
+// more: another one sets off from the head of this one
+export function climb(R, f, from, lo, up, more) {
+  if (!f.W) return rungs(R, f, from, lo, up);
+  const W = f.W,
+    H = f.y1 - f.y0,
+    c = f.dx,
+    s = -f.dz,
+    yaw = Math.atan2(-f.dz, f.dx),
+    hole = hatch(R, f, lo, up, from),
+    p = [],
+    // over a straight one your head gets to the ceiling well before the hole in the floor above begins. So the ceiling is cut back over the lower steps, and slopes up to meet it
+    x0 = W.cut ? Math.max(0.12, ((hole.y0 - f.y0 - 2.02) * W.run) / H) : 9,
+    lay = (x, z, hx, hz, y0, y1) => R.block.push([...spot(f, x, z), c, s, hx, hz, y0, y1, 3]);
+  hole.lip = W.cut ? x0 < W.cut - 0.05 : false;
+  if (!from) {
     R.holes.push(hole);
-    const p = [],
-      a = -half,
-      b = half;
-    for (const g of [-1, 1]) bar(p, a, b, f.y1, f.y1, g * (hole.hz + 0.03));
-    const q = [];
-    bar(q, -hole.hz, hole.hz, f.y1, f.y1, 0, 0);
-    R.struct.push(
-      frame(hx, hz, yaw, p),
-      frame(f.x + f.dx * (f.cut - 0.03), f.z + f.dz * (f.cut - 0.03), yaw + Math.PI / 2, q),
-    );
-    for (const g of [-1, 1])
-      R.block.push([
-        hx - f.dz * g * (hole.hz + 0.04),
-        hz + f.dx * g * (hole.hz + 0.04),
-        c,
-        s,
-        half,
-        0.04,
-        f.y1,
-        f.y1 + 0.95,
-      ]);
-    const [ex, ez] = at(f.cut - 0.04);
-    R.block.push([ex, ez, c, s, 0.04, hole.hz, f.y1, f.y1 + 0.95]);
-    R.block.push([hx, hz, c, s, half, hole.hz, f.y1, f.y1 + 1.5, 3]);
-    const [gx, gz] = at(f.cut + half + 0.4);
-    R.foot.push({ x: gx, z: gz, ux: f.dx, uz: f.dz, hx: half + 0.6, hz: hole.hz + 0.3, y0: f.y1 - 0.3, y1: f.y1 + 2 });
+    for (const [a, b, d, e] of [...W.guard, ...(more ? [] : W.shut || [])]) rail(R, f, p, [a, H, b, d, H, e, 0]);
+    R.struct.push({ ...frame(f.x, f.z, yaw, p), both: 1 });
+    lay((W.hole[0] + W.hole[1]) / 2, (W.hole[2] + W.hole[3]) / 2, hole.hx, hole.hz, f.y1, f.y1 + 1.5);
+    rect(R, f, W.high, 0.3, f.y1 - 0.3, f.y1 + 2);
+    return;
   }
+  const [m, cc] = tread(R);
+  for (const q of W.steps)
+    p.push({
+      x: q.x,
+      y: f.y0 + q.y - q.h,
+      z: q.z,
+      w: q.w,
+      h: q.h,
+      d: q.d,
+      m,
+      c: cc,
+      deck: 1,
+      ...(q.flat ? { big: 1 } : {}),
+    });
+  for (const q of W.slopes) {
+    const L = q.x1 - q.x0,
+      sl = (q.y1 - q.y0) / L,
+      z = (q.z0 + q.z1) / 2,
+      d = q.z1 - q.z0,
+      up = sl > 0;
+    p.push({ x: (q.x0 + q.x1) / 2, y: f.y0 + (q.y0 + q.y1) / 2 - SLAB, z, w: L, h: SLAB, d, sh: sl, m, c: cc, big: 1 });
+    for (let x = q.x0 + 0.35; x < q.x1 - 0.1; x += 0.6)
+      p.push({
+        x,
+        y: f.y0 + q.y0 + sl * (x - q.x0) - 0.004,
+        z,
+        w: 0.028,
+        h: 0.014,
+        d: d - 0.16,
+        sh: sl,
+        m: MAT.metal,
+        c: [0.3, 0.29, 0.27],
+      });
+    // what light, and the top of your head, run into
+    const n = Math.ceil(L / 0.45);
+    for (let i = 0; i < n; i++) {
+      const a = q.y0 + (sl * L * i) / n,
+        b = q.y0 + (sl * L * (i + 1)) / n,
+        top = Math.min(a, b) - 0.03;
+      if (top > 0.02)
+        p.push({
+          x: q.x0 + (L * (i + 0.5)) / n,
+          y: f.y0 + Math.max(0, top - SLAB),
+          z,
+          w: L / n,
+          h: Math.min(SLAB, top),
+          d,
+          m,
+          c: cc,
+          deck: 1,
+          ghost: 1,
+        });
+    }
+    // measured from the top, so that it is over when you get there
+    const [x, z2] = spot(f, 0, 0);
+    R.ramps.push({
+      x,
+      z: z2,
+      c,
+      s,
+      x0: up ? q.x1 : q.x0,
+      x1: up ? q.x0 : q.x1,
+      y0: f.y0 + Math.max(q.y0, q.y1),
+      y1: f.y0 + Math.min(q.y0, q.y1),
+      z0: q.z0,
+      z1: q.z1,
+    });
+  }
+  for (const [a, y, b, d, v, e] of W.strings) {
+    const L = Math.hypot(d - a, e - b);
+    p.push({
+      x: (a + d) / 2,
+      y: f.y0 + (y + v) / 2 - 0.14,
+      z: (b + e) / 2,
+      w: L,
+      h: 0.2,
+      d: 0.05,
+      yaw: Math.atan2(b - e, d - a),
+      m: MAT.metal,
+      c: MET,
+      sh: (v - y) / L,
+    });
+  }
+  for (const [x, z, h] of W.posts) p.push({ x, y: f.y0, z, w: 0.07, h, d: 0.07, m: MAT.metal, c: MET });
+  for (const q of W.rails) rail(R, f, p, q);
+  if (W.shut && !more) for (const [a, b, d, e] of W.shut) rail(R, f, p, [a, H, b, d, H, e, 0]);
+  if (W.coil) {
+    const q = W.coil,
+      r0 = 0.05,
+      r1 = q.r,
+      b = (r1 - r0) / 2,
+      rm = (r0 + r1) / 2;
+    if (!f.on) rail(R, f, p, W.back);
+    if (!more) rail(R, f, p, W.stop);
+    const wedge = (t, da, y) => {
+      const g = (q.a0 + t) * W.m,
+        k = Math.tan(da / 2),
+        o = { x: Math.cos(g) * rm, z: Math.sin(g) * rm, yaw: Math.PI / 2 - g, m, c: cc };
+      p.push({ ...o, y: f.y0 + y - 0.05, w: rm * k * 2, h: 0.05, d: b * 2, m0: -k, m1: k, fan: 1 });
+      // what light and heads run into: two boxes that stay inside it
+      for (const [u, v] of [
+        [0.3, 0.62],
+        [0.62, 1],
+      ]) {
+        const a = r1 * u,
+          e = r1 * v * 0.99,
+          n = (a + e) / 2;
+        p.push({
+          x: Math.cos(g) * n,
+          z: Math.sin(g) * n,
+          yaw: o.yaw,
+          y: f.y0 + y - 0.055,
+          w: a * k * 2,
+          h: 0.05,
+          d: e - a,
+          m,
+          c: cc,
+          deck: 1,
+          ghost: 1,
+        });
+      }
+    };
+    for (let i = 0; i < q.n; i++) wedge((i + 0.5) * q.da, q.da * 1.03, (i + 1) * q.rs);
+    for (let i = 0; i < 4; i++) wedge(q.A + ((i + 0.5) * (q.end - q.A)) / 4, ((q.end - q.A) / 4) * 1.01, H - 0.002);
+    p.push({ x: 0, y: f.y0, z: 0, w: 0.1, h: H + (more ? 0 : 1), d: 0.1, cyl: 1, m: MAT.metal, c: MET, ghost: 0 });
+    const [x, z] = spot(f, 0, 0);
+    R.block.push([x, z, c, s, 0.045, 0.045, f.y0, f.y1 + 1]);
+    (R.coils ||= []).push({ ...q, x, z, c, s, m: W.m, y: f.y0 });
+  }
+  R.struct.push({ ...frame(f.x, f.z, yaw, p), both: 1 });
+  if (hole.lip) {
+    const [x, z] = spot(f, (x0 + W.cut) / 2, 0);
+    (R.slots ||= []).push({ x, z, c, s, hx: (W.cut - x0) / 2, hz: hole.hz, y0: R.c0, y1: f.y1 - LIPS });
+  }
+  R.gaps.push(hole);
+  const a = hole.way[0],
+    b = hole.way[hole.way.length - 1];
+  R.stairs.push({ foot: { x: a[0], z: a[2] }, top: { x: b[0], z: b[2] }, y: f.y1, well: 1 });
+  rect(R, f, W.low, 0.3, f.y0 - 0.2, f.y1 + 1);
+  const [u, v, e, g] = W.body;
+  lay((u + v) / 2 + 0.1, (e + g) / 2, (v - u) / 2 - 0.1, (g - e) / 2, f.y0, f.y0 + 1.5);
 }
 export function few(R, s, base) {
   // the short ones, between two levels of the same floor
