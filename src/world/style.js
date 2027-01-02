@@ -58,7 +58,7 @@ function globes(R, q) {
         hl: 0.17,
         hw: 0.17,
         v: l.v,
-        L: [25, 16.4, 8.6].map(c => c * Math.max(0.75, l.v) * q.r(0.92, 1.08)),
+        L: [25, 16.4, 8.6].map(c => c * Math.max(0.75, l.v) * (l.q ?? 1) * q.r(0.92, 1.08)),
       });
   }
 }

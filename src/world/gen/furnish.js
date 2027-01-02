@@ -7,6 +7,7 @@ import { wrong, wrongAt } from '../items/wrong.js';
 import { shop } from '../shop.js';
 import { along } from '../hang.js';
 import { joined, lobby, zone, columns, furnish as fitOut, islands, lampsDown } from '../style.js';
+import { landmark, swell, walls } from '../landmarks.js';
 import { H1, ceilY, floorY, inside, extent, holed } from './measure.js';
 import { PAL } from './looks.js';
 import { camp } from './camp.js';
@@ -185,6 +186,7 @@ export function dress0(R, r, start) {
       };
     });
   } // the lamps are all there. Nobody has switched them on
+  if (!start) swell(R);
   R.flick = R.lights.length < 5 && r.p(R.D === 'classic' ? 0.09 : 0.035);
   if (R.kind === 'bare') {
     // nobody ever furnished these
@@ -252,9 +254,10 @@ export function dress0(R, r, start) {
     for (const p of R.props) if (Math.hypot(p.x - x, p.z - z) < rad + (p.rad || 0.5)) return false;
     return true;
   };
+  if (!start && R.D !== 'market') landmark(R, { add, kept, keep }); // first, so that everything else is arranged around it
   columns(R, free, H, (x, z) => ceilY(R, x, z));
   let odd = !start && R.D !== 'classic' && r.p(0.36) ? r.w({ scale: 3, face: 3, crowd: 1.5, lone: 2, up: 0.8 }) : '';
-  if (odd === 'up' && joined(R)) odd = '';
+  if (odd === 'up' && (joined(R) || R.show)) odd = '';
   /* all of a room or none of it */ R.wrong = odd;
   const sc = odd === 'scale' ? r.pick([0.72, 0.82, 1.28]) : 1;
   const wall = (k, n, o = {}) => {
@@ -422,7 +425,7 @@ export function dress0(R, r, start) {
     if (r.p(0.12)) wall('stool', 1);
   } else if (R.kind === 'office' && roomy) {
     if (R.area > 60) desks(1);
-    else if (R.area > 13) {
+    else if (R.area > 13 && !kept(R.x, R.z, 1.6)) {
       add('table', R.x, R.z, gyaw, { rad: 1.5, s: sc });
       const n = r.i(3, 6);
       for (let i = 0; i < n; i++) {
@@ -573,6 +576,8 @@ export function dress0(R, r, start) {
     bulkheads(R, along);
     islands(R, { add, free });
     fitOut(R, { add, free, wall, hang });
+    if (R.D === 'market') landmark(R, { add, kept }); // a shop has its own order to it, so here it goes where there is room
+    walls(R);
   }
   if (odd === 'up' && R.h < 4 && !R.cx) {
     for (const p of R.props)

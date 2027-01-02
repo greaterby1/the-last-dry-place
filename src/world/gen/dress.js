@@ -3,6 +3,7 @@ import { hash, rng } from '../../core/rng.js';
 import { M } from '../props.js';
 import { build as levels } from '../levels.js';
 import { beams, street } from '../style.js';
+import { landmark } from '../landmarks.js';
 import { dress0 } from './furnish.js';
 import { inHole, holed } from './measure.js';
 
@@ -116,6 +117,7 @@ export function dress2(R, r, start) {
       R.shut = false;
       R.mode = 'on';
       street(R);
+      landmark(R, { add: () => {}, kept: () => false });
     }
   }
   if (R.lv) levels(R);
