@@ -2,7 +2,8 @@
 import { hash, hash01 } from '../../core/rng.js';
 import { T, LV } from '../../core/size.js';
 import { lay } from '../levels.js';
-import { mallStairs } from '../fold.js';
+import { land, mallStairs } from '../fold.js';
+import { spotOf } from '../plans.js';
 import { M as MAT } from '../props.js';
 import { AIR, NARROW, area, both, has } from './outline.js';
 import { floor, idOf, under } from './floors.js';
@@ -143,7 +144,7 @@ function splinters(P) {
             for (const h of [-0.13, 0, 0.13]) clear.push(g([e.a.x + e.ux * s + e.nx * h, e.a.z + e.uz * s + e.nz * h]));
           }
         }
-    if (!need && hash01(Math.round(x * 2), Math.round(z * 2), P.F.k, 1733) > 0.1) {
+    if (!need) {
       out.push({ x, z, ux, uz, gone: 1, box, y1: Math.min(...B.L.map(Q => height(Q))), L: B.L });
       continue;
     } // nothing leans on it, so it goes
@@ -249,6 +250,24 @@ function pillar(R, P, c) {
   R.foot.push({ x: c.x, z: c.z, ux: c.ux, uz: c.uz, hx: c.hx + 0.22, hz: c.hz + 0.22, y0: R.lo - 0.2, y1: R.lo + h });
 }
 
+// Where a wall turns a little between two pieces of one floor, each piece would put the face of it in a slightly different place, and there would be a black line from floor to ceiling.
+// Both of them know how the other one runs, so they meet halfway
+function bent(q, l, v) {
+  if (!q.t === !l.t) return null;
+  const [cut, wall, s] = q.t ? [l, q, 1] : [q, l, -1];
+  if (cut.opens.length !== 1 || cut.opens[0].what !== 'sky') return null;
+  const at = p => Math.hypot(p.x - v.x, p.z - v.z) < 0.02,
+    off = e => T / Math.max(0.3, Math.abs(e.ux * cut.uz - e.uz * cut.ux)),
+    far = holesIn(cut.opens[0].q).find(
+      e =>
+        (at(e.a) || at({ x: e.a.x + e.ux * e.l, z: e.a.z + e.uz * e.l })) &&
+        Math.abs(e.ux * cut.uz - e.uz * cut.ux) > 0.3 &&
+        e.opens.reduce((n, o) => n + o.s1 - o.s0, 0) < e.l - 0.13,
+    );
+  if (!far || Math.abs(off(far) - off(wall)) < 0.001) return null;
+  const d = (off(far) + off(wall)) / 2;
+  return { x: v.x + cut.ux * d * s, z: v.z + cut.uz * d * s, bent: 1 };
+}
 export function room(P, ci, cj) {
   const F = P.F,
     id = idOf(P),
@@ -430,7 +449,7 @@ export function room(P, ci, cj) {
         cr = q.ux * l.uz - q.uz * l.ux;
       if (Math.abs(cr) < 0.02) return { x: l.ax, z: l.az };
       const t = ((l.ax - q.ax) * l.uz - (l.az - q.az) * l.ux) / cr;
-      return { x: q.ax + q.ux * t, z: q.az + q.uz * t };
+      return bent(q, l, l.a) || { x: q.ax + q.ux * t, z: q.az + q.uz * t };
     });
   let ux = 1,
     uz = 0,
@@ -505,6 +524,7 @@ export function room(P, ci, cj) {
     poly,
     drum: (P.key || '').includes('@'),
     pk: P.key || '',
+    spot: P.F.who.t && P.key?.includes('*') ? spotOf(kind, land(P.F.who.t, k).h, P.key) : null,
     area: A,
     x: P.at.x,
     z: P.at.z,
@@ -545,20 +565,27 @@ export function room(P, ci, cj) {
   };
   R.edges = ln.map((l, i) => {
     const p = inn[i],
-      q = inn[(i + 1) % m],
-      e = {
-        ax: p.x,
-        az: p.z,
-        bx: q.x,
-        bz: q.z,
-        ux: l.ux,
-        uz: l.uz,
-        nx: l.nx,
-        nz: l.nz,
-        t: l.t,
-        len: Math.max(0.01, Math.hypot(q.x - p.x, q.z - p.z)),
-        opens: [],
-      };
+      q = inn[(i + 1) % m];
+    if (p.bent || q.bent) {
+      const d = Math.hypot(q.x - p.x, q.z - p.z) || 1;
+      l.ux = (q.x - p.x) / d;
+      l.uz = (q.z - p.z) / d;
+      l.nx = -l.uz;
+      l.nz = l.ux;
+    }
+    const e = {
+      ax: p.x,
+      az: p.z,
+      bx: q.x,
+      bz: q.z,
+      ux: l.ux,
+      uz: l.uz,
+      nx: l.nx,
+      nz: l.nz,
+      t: l.t,
+      len: Math.max(0.01, Math.hypot(q.x - p.x, q.z - p.z)),
+      opens: [],
+    };
     for (const { o } of l.opens) {
       const s = (o.x - p.x) * l.ux + (o.z - p.z) * l.uz;
       e.opens.push({ o, s0: Math.max(0, s - o.hw), s1: Math.min(e.len, s + o.hw) });

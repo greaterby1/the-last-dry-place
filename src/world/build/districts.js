@@ -3,7 +3,7 @@ import { hash, hash01, noise } from '../../core/rng.js';
 import { LV } from '../../core/size.js';
 import { beside } from '../fold/slice.js';
 import { AIR, HALF, LID, both, has, neat } from './outline.js';
-import { floor } from './floors.js';
+import { floor, over } from './floors.js';
 
 // how high it is. Whatever is open to something is as high as what it is open to
 export const SELLS = { street: 1, court: 1, hall: 1, gallery: 1, pass: 1, bridge: 1, shop: 2, anchor: 2 }; // which side of it has the sign
@@ -66,6 +66,17 @@ function whole(R) {
   for (let n = 0; n < L.length && L.length < 300; n++) {
     const q = L[n];
     if (!q.key || AIR[q.role]) continue;
+    for (const s of q.segs)
+      if (s.what === 'sky') {
+        // the same floor, drawn by somebody else
+        const o = over(q, s);
+        if (o && o.F !== q.F && o.F.kind === q.F.kind && !AIR[o.role])
+          for (const m of same(o))
+            if (!seen.has(m)) {
+              seen.add(m);
+              L.push(m);
+            }
+      }
     for (const t of beside(q.F.who.t)) {
       const G = t && floor({ t }, q.F.k);
       if (!G || G.kind !== q.F.kind || Math.abs(G.base - q.F.base) > 0.05) continue;
@@ -113,6 +124,7 @@ export function height(R) {
   const m = L.map(plot);
   if (m[0] && m.every(q => q && q[0] === m[0][0]) && !['classic', 'hood', 'market', 'gap', 'camp'].includes(kind))
     h += (hash01(+m[0][1], +m[0][2], F.k, 1705) - 0.5) * 0.36; // the rooms of one block are all as high as each other
+  if (L.some(q => q.key?.includes('!'))) h = Math.max(h, Math.min(LID, h + 0.75)); // somewhere in particular has more air over it
   L.forEach(sky);
   const up = q => q.F.steps.some(s => s.up > 0 && has(q.poly, s.x + s.dx * 0.4, s.z + s.dz * 0.4)),
     under1 = q => {

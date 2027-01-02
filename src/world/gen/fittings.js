@@ -151,6 +151,7 @@ export function power(R, on) {
     R.lights = n.map((l, i) =>
       i === keep ? { ...l, v: l.v && 0.3, L: l.L.map(v => v * 0.07) } : { ...l, v: 0, L: [0, 0, 0] },
     );
+    R.lights.push(...R.L0.filter(l => l.own));
     R.mode = 'off';
   } else {
     R.lights = R.L0;

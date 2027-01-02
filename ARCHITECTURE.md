@@ -51,7 +51,7 @@ Look here before writing a helper. If two files need the same sum, it belongs in
 - **A creature's speed, health or damage:** its row in `creatures/kinds.js`. The centipede and the Reach keep how they move in their own files.
 - **A new creature:** a row in `creatures/kinds.js`, a shape in `bodies/`, a file in `creatures/` with its `tick...`, one line in
   `creatures/minds.js`, and where it may appear in `creatures/spawning.js`.
-- **Something to walk towards in a kind of place:** `world/landmarks.js`. Small lit scenes for closed rooms are in `world/scenes.js`.
+- **What an ordinary block looks like, curved ones, and the shape of a special place:** `world/layouts.js`. What stands in the middle of a special place: `world/landmarks.js`. Small lit scenes for closed rooms are in `world/scenes.js`.
 - **After touching `core/`, `world/` or `light/`:** the same seed has to give the same building unless you meant to change it.
 
 ## The main shapes of data
