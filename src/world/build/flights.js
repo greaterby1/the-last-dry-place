@@ -234,7 +234,7 @@ export function holesIn(P) {
       if (p && p.q === o.q && p.what === o.what && o.s0 - p.s1 < 0.03) p.s1 = Math.max(p.s1, o.s1);
       else if (p && o.s0 < p.s1 - 0.02) {
         if (o.s1 - p.s1 > 0.5) J.push({ ...o, s0: p.s1 });
-      } else if (o.s1 - o.s0 > 0.3) J.push({ ...o });
+      } else if (o.s1 - o.s0 > (o.what === 'sky' ? 0.04 : 0.3)) J.push({ ...o });
     }
     e.opens = J;
   }

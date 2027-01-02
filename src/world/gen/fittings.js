@@ -24,12 +24,7 @@ export function backed(R, p) {
       const s = m + u * w,
         x = e.ax + e.ux * s,
         z = e.az + e.uz * s;
-      if (
-        s < 0 ||
-        s > e.len ||
-        e.opens.some(k => s > k.s0 && s < k.s1 && hi > k.o.y0 + 0.02 && lo < k.o.y1 - 0.02) ||
-        (R.free || []).some(g => Math.hypot(g.x - x, g.z - z) < g.r)
-      )
+      if (s < 0 || s > e.len || e.opens.some(k => s > k.s0 && s < k.s1 && hi > k.o.y0 + 0.02 && lo < k.o.y1 - 0.02))
         return false;
     }
     return true;
@@ -57,7 +52,6 @@ function onWall(R, k, r, byDoor) {
       fy = floorY(R, x + e.nx * 0.4, z + e.nz * 0.4),
       px = x + e.nx * 0.55,
       pz = z + e.nz * 0.55;
-    if ((R.free || []).some(g => Math.hypot(g.x - x, g.z - z) < g.r + w)) continue;
     if (!inside(R, px, pz, 0.3) || ceilY(R, x, z) < fy + 1.95) continue;
     if (
       R.foot.some(

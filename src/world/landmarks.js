@@ -148,16 +148,18 @@ export function landmark(R, { add, kept, keep }) {
 
 // ---- what it is built of: the things any building has, and as big as they always are. It is only where they have been put, and how often
 // A length of wall from the floor to the ceiling, maybe with a hole in it the size of a door, or of a window, or of nothing in particular
-function wallPiece(q, K, w, d, h, hole) {
+// m0 and m1: how its two ends are cut, where another piece comes up to them
+function wallPiece(q, K, w, d, h, hole, m0 = 0, m1 = 0) {
   const [m, c, o] = K.wall,
     p = [];
-  if (!hole || w < hole.w + 0.8) return [B(0, 0, 0, w, h, d, m, c, o)];
+  if (!hole || w < hole.w + 1) return [B(0, 0, 0, w, h, d, m, c, { ...o, m0, m1 })];
   // what is left on either side of it is a piece of wall, and not a post
   const a = hole.w,
     lo = hole.y,
     hi = Math.min(h - 0.06, hole.y + hole.h),
     side = (w - a) / 2;
-  for (const g of [-1, 1]) p.push(B(g * (a / 2 + side / 2), 0, 0, side, h, d, m, c, o));
+  for (const g of [-1, 1])
+    p.push(B(g * (a / 2 + side / 2), 0, 0, side, h, d, m, c, { ...o, ...(g < 0 ? { m0 } : { m1 }) }));
   if (h - hi > 0.02) p.push(B(0, hi, 0, a, h - hi, d, m, c, o));
   if (lo > 0.05) p.push(B(0, 0, 0, a, lo, d, m, c, o));
   if (hole.trim) {
@@ -226,15 +228,17 @@ function invent(R, x, z, rad, s, q, add) {
     // the same piece of wall all the way round, facing in
     n = q.i(3, 6);
     const r = rad - thick / 2 - 0.05,
-      w = 2 * r * Math.tan(P / n) * q.r(0.8, 0.97),
+      rr = r * Math.cos(P / n),
+      k = Math.tan(P / n),
+      w = 2 * rr * k,
       miss = q.i(0, n - 1),
       odd = q.p(0.3) ? q.i(0, n - 1) : -1;
     for (let i = 0; i < n; i++) {
       if (i === miss) continue; // there is always a way in
       const a = (i / n) * 2 * P,
-        rr = r * Math.cos(P / n);
+        cut = g => ((i + g + n) % n === miss ? 0 : g * k);
       put(
-        wallPiece(q, K, Math.min(w, 2 * rad), thick, low, i === odd ? null : hole),
+        wallPiece(q, K, w, thick, low, i === odd ? null : hole, cut(-1), cut(1)),
         Math.sin(a) * rr,
         Math.cos(a) * rr,
         a,
@@ -298,21 +302,56 @@ function invent(R, x, z, rad, s, q, add) {
     R.block.push([x, z, C, S, a, b, R.lo, R.lo + R.h, 0]);
     open = rad;
   } else if (sort === 'maze') {
-    // bits of a room, at right angles, with nothing left of the rest of it
-    n = q.i(3, 8);
-    for (let i = 0, t = 0; i < n && t < 60; t++) {
-      const w = q.r(1.2, Math.max(1.5, rad * 1.5)),
-        turned = q.p(0.5),
-        u = Math.round(q.r(-rad, rad) / 0.55) * 0.55,
-        v = Math.round(q.r(-rad, rad) / 0.55) * 0.55;
-      if (Math.hypot(Math.abs(u) + (turned ? 0 : w / 2), Math.abs(v) + (turned ? w / 2 : 0)) > rad) continue;
+    // one wall that goes this way and that, at right angles, and shuts nothing in
+    const g = q.r(1.15, Math.max(1.2, Math.min(1.9, rad * 0.8))),
+      high = q.p(0.7) ? top : q.r(0.3, 0.9) * top,
+      on = (a, b) => Math.hypot(a * g, b * g) < rad - 0.08,
+      at = [[0, 0]],
+      turns = [];
+    for (let t = q.i(3, 9), d = q.i(0, 3); t > 0; t--) {
+      const [a, b] = at[at.length - 1],
+        L = [0, 1, 1, 3, 3]
+          .map(k => (d + k) % 4)
+          .filter(k => {
+            const u = a + [1, 0, -1, 0][k],
+              v = b + [0, 1, 0, -1][k];
+            return on(u, v) && !at.some(p => p[0] === u && p[1] === v);
+          });
+      if (!L.length) break;
+      d = q.pick(L);
+      at.push([a + [1, 0, -1, 0][d], b + [0, 1, 0, -1][d]]);
+      turns.push(d);
+    }
+    n = 0;
+    for (let i = 0; i < turns.length; i++) {
+      let k = i;
+      while (turns[k + 1] === turns[i]) k++;
+      const [a, b] = at[i],
+        [u, v] = at[k + 1],
+        dx = Math.sign(u - a),
+        dz = Math.sign(v - b),
+        // which side of this piece a neighbour runs off on
+        side = (x, z) => (x * -dz + z * dx > 0 ? 1 : -1),
+        D = k => [[1, 0, -1, 0][k], [0, 1, 0, -1][k]],
+        was = i ? D(turns[i - 1]) : null,
+        then = k + 1 < turns.length ? D(turns[k + 1]) : null;
       put(
-        wallPiece(q, K, w, 0.13, q.p(0.7) ? top : q.r(0.3, 0.9) * top, q.p(0.6) ? hole : null),
-        u,
-        v,
-        turned ? P / 2 : 0,
+        wallPiece(
+          q,
+          K,
+          Math.hypot(u - a, v - b) * g,
+          0.13,
+          high,
+          q.p(0.6) ? hole : null,
+          was ? side(-was[0], -was[1]) : 0,
+          then ? -side(then[0], then[1]) : 0,
+        ),
+        ((a + u) / 2) * g,
+        ((b + v) / 2) * g,
+        Math.atan2(-dz, dx),
       );
-      i++;
+      n++;
+      i = k;
     }
     open = rad;
   } else {

@@ -384,31 +384,7 @@ export function dress0(R, r, start) {
       if (free(x, z, 0.4)) add(r.pick(['chair', 'stool']), x, z, r() * 6.28, { rad: 0.3 });
     }
   } else if (R.kind === 'hall') {
-    const col = r.w({ none: 3, wide: 3, dense: 3 });
-    if (col !== 'none') {
-      const g = col === 'dense' ? r.r(2.1, 3) : r.r(6, 8.5),
-        rad = col === 'dense' ? r.r(0.14, 0.3) : r.r(0.28, 0.6),
-        sq = r.p(0.5);
-      for (let s = a + g * 0.7; s < b; s += g)
-        for (let t = c + g * 0.7; t < e; t += g) {
-          const x = s * R.ux - t * R.uz,
-            z = s * R.uz + t * R.ux;
-          if (free(x, z, rad + 0.25))
-            R.props.push({
-              k: 'column',
-              x,
-              z,
-              y: H(x, z) - 0.5,
-              yaw: Math.atan2(R.ux, R.uz),
-              s: 1,
-              v: sq ? 1 : 0,
-              r: rad,
-              h: ceilY(R, x, z) - H(x, z) + 0.5,
-              rad: rad + 0.2,
-            });
-        }
-    }
-    if (R.D === 'office' && col !== 'dense') desks(r.r(0.35, 0.8));
+    if (R.D === 'office') desks(r.r(0.35, 0.8));
     else if (odd) {
       const x = R.x + r.r(-6, 6),
         z = R.z + r.r(-6, 6);
@@ -490,25 +466,6 @@ export function dress0(R, r, start) {
     if (r.p(0.15) && roomy) wall('stool', 1);
   } else if (R.kind === 'classic') {
     if (r.p(0.14)) wall('stool', 1);
-    if (R.area > 30 && r.p(0.5))
-      for (let i = 0; i < 3; i++) {
-        const x = r.r(R.x0, R.x1),
-          z = r.r(R.z0, R.z1);
-        if (free(x, z, 0.9))
-          R.props.push({
-            k: 'column',
-            x,
-            z,
-            y: H(x, z) - 0.3,
-            yaw: Math.atan2(R.ux, R.uz),
-            s: 1,
-            v: 1,
-            paper: 1,
-            r: r.r(0.2, 0.45),
-            h: ceilY(R, x, z) - H(x, z) + 0.3,
-            rad: 0.6,
-          });
-      }
   } else if (R.kind === 'archive') {
     const ya = Math.atan2(R.ux, R.uz) + (R.wid > 5 && r.p(0.4) ? 0 : Math.PI / 2),
       cu = Math.cos(ya),

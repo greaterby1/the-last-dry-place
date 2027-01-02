@@ -1,7 +1,7 @@
 // Moving without going through anything.
 import { floorY, inHole } from '../world/gen/measure.js';
 import { T } from '../core/size.js';
-import { freeAt, occluders } from '../light/trace.js';
+import { occluders } from '../light/trace.js';
 import { clamp, world } from '../app/save.js';
 import { shut } from './streaming.js';
 import { player } from './here.js';
@@ -73,7 +73,6 @@ export function slide(b, dx, dz, r, h, wmin, climb = 0.45) {
     b.x += dx / n;
     b.z += dz / n;
     const y = Math.max(b.y, floorY(b.R, b.x, b.z));
-    const fg = freeAt(b.R, b.x, b.z, r);
     let by = null;
     for (let it = 0; it < 2; it++)
       for (const e of b.R.edges) {
@@ -81,14 +80,6 @@ export function slide(b, dx, dz, r, h, wmin, climb = 0.45) {
         if (d >= r) continue;
         const t = (b.x - e.ax) * e.ux + (b.z - e.az) * e.uz;
         let pass = null;
-        if (fg && fg.y1 > y + h - 0.3) {
-          const q = clamp(t, 0, e.len);
-          if (
-            Math.hypot(e.ax + e.ux * q - fg.x, e.az + e.uz * q - fg.z) < fg.r &&
-            !e.opens.some(k => t > k.s0 && t < k.s1)
-          )
-            continue;
-        } // there was a splinter of wall here, and there is not any more
         for (const k of e.opens)
           if (
             k.o.pass &&
@@ -104,21 +95,9 @@ export function slide(b, dx, dz, r, h, wmin, climb = 0.45) {
         if (pass) {
           if (pass.o.full && !it) (by ||= []).push(b.R, pass.o);
           const m = Math.min(r, pass.o.hw - 0.02),
-            c = clamp(t, pass.s0 + (pass.s0 < 0.08 ? 0.03 : m), pass.s1 - (pass.s1 > e.len - 0.08 ? 0.03 : m));
-          /* only the post of an opening can hold you off. Where it runs right to the corner the walls there do that themselves */ if (
-            d < r * 0.8 &&
-            !(
-              fg &&
-              Math.hypot(
-                e.ax + e.ux * (c > t ? pass.s0 : pass.s1) - fg.x,
-                e.az + e.uz * (c > t ? pass.s0 : pass.s1) - fg.z,
-              ) < fg.r
-            ) &&
-            e.t !== 0 &&
-            !(c > t
-              ? e.opens.some(q => q !== pass && q.o.pass && Math.abs(q.s1 - pass.s0) < 0.05)
-              : e.opens.some(q => q !== pass && q.o.pass && Math.abs(q.s0 - pass.s1) < 0.05))
-          ) {
+            // only plaster can hold you off: where the next side is open too, there is none
+            c = clamp(t, pass.j0 === 0 ? -1e9 : pass.s0 + m, pass.j1 === 0 ? 1e9 : pass.s1 - m);
+          if (d < r * 0.8) {
             b.x += e.ux * (c - t);
             b.z += e.uz * (c - t);
           }
@@ -149,14 +128,6 @@ export function slide(b, dx, dz, r, h, wmin, climb = 0.45) {
         else {
           b.x += e.nx * (r - d);
           b.z += e.nz * (r - d);
-        }
-      }
-    if (fg && !b.R.edges.every(e => (b.x - e.ax) * e.nx + (b.z - e.az) * e.nz > -e.t))
-      for (const id of fg.L) {
-        const N = world.room(id);
-        if (N && N !== b.R && N.edges.every(e => (b.x - e.ax) * e.nx + (b.z - e.az) * e.nz > -e.t - 0.001)) {
-          b.R = N;
-          break;
         }
       }
     const y2 = Math.max(b.y, floorY(b.R, b.x, b.z));

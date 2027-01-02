@@ -87,6 +87,17 @@ function touching(A, B, same) {
   return o;
 }
 
+// Every building is drawn on squared paper, two feet to the square, like the tiles of its ceiling. Two walls are in one line or they are well apart, and never a hand's breadth out
+const SQ = 0.6,
+  sq = v => Math.round(v / SQ) * SQ;
+function onPaper(C) {
+  if (C.some(c => c.round || c.bent)) return C; // that was drawn with a compass
+  return C.flatMap(c => {
+    const p = c.p.map(v => V(sq(v.x), sq(v.z)));
+    return area(p) < 0.1 ? [] : [{ ...c, p }];
+  });
+}
+
 // one building: where its lines are, and what is in each block
 class Plan {
   constructor(kind, seed) {
@@ -173,14 +184,26 @@ class Plan {
         if (!this.inside(this.out(V(x0 + ((x1 - x0) * u) / 4, y0 + ((y1 - y0) * v) / 4)))) return false;
     return true;
   }
+  // the two sides of something so wide round a line, on the paper
+  band(c, w) {
+    if (!w) return [sq(c), sq(c)];
+    const a = sq(c - w);
+    return [a, a + Math.max(2, Math.round((w * 2) / SQ)) * SQ];
+  }
+  long(j) {
+    return this.band(this.Y(j), this.w(j));
+  }
+  over(j, i) {
+    return this.band(this.X(j, i), this.cut(j, i));
+  }
   cut(j, i) {
     return this.K.w && hash01(this.seed, j, i, 1404) < this.K.cross ? this.K.w : 0;
   }
   hall(j, i) {
     const { P } = this.K,
-      w = this.w(j);
+      [a, b] = this.long(j);
     return this.memo('h' + j + ',' + i, () =>
-      rect(P * i, P * (i + 1), this.Y(j) - w, this.Y(j) + w, 'hall', { key: 'h' + j + ',' + i }),
+      rect(sq(P * i), sq(P * (i + 1)), a, b, 'hall', { key: 'h' + j + ',' + i }),
     );
   }
   way(j, i) {
@@ -188,7 +211,7 @@ class Plan {
     return (
       w &&
       this.memo('x' + j + ',' + i, () =>
-        rect(this.X(j, i) - w, this.X(j, i) + w, this.Y(j) + this.w(j), this.Y(j + 1) - this.w(j + 1), 'hall', {
+        rect(...this.over(j, i), this.long(j)[1], this.long(j + 1)[0], 'hall', {
           key: 'x' + j + ',' + i,
         }),
       )
@@ -201,10 +224,10 @@ class Plan {
   }
   block(j, i) {
     return this.memo('b' + j + ',' + i, () => {
-      const x0 = this.X(j, i) + this.cut(j, i),
-        x1 = this.X(j, i + 1) - this.cut(j, i + 1),
-        y0 = this.Y(j) + this.w(j),
-        y1 = this.Y(j + 1) - this.w(j + 1),
+      const x0 = this.over(j, i)[1],
+        x1 = this.over(j, i + 1)[0],
+        y0 = this.long(j)[1],
+        y1 = this.long(j + 1)[0],
         low = [],
         r = rng(hash(this.seed, j, i, 1405)),
         Q = { G: this.K.w ? null : this.gates(j, i), wing: this.wing(j, i), all: this.inside && this.fits(j, i) };
@@ -233,6 +256,7 @@ class Plan {
           g,
         }));
       });
+      C = onPaper(C);
       C.forEach(
         (c, n) =>
           (c.key =
@@ -675,8 +699,8 @@ export function planTile(kind, seed, t, inside) {
         for (let i = Math.floor(x0 / K.P); i <= Math.floor(x1 / K.P); i++) {
           put?.(A.hall(j, i));
           doors.push({
-            p: A.out(V(K.P * i, a - A.w(j))),
-            q: A.out(V(K.P * i, a + A.w(j))),
+            p: A.out(V(sq(K.P * i), A.long(j)[0])),
+            q: A.out(V(sq(K.P * i), A.long(j)[1])),
             a: A.hall(j, i - 1).key,
             b: A.hall(j, i).key,
             what: 'sky',

@@ -36,6 +36,7 @@ Look here before writing a helper. If two files need the same sum, it belongs in
 | --- | --- |
 | `core/math.js` | clamp, lerp, ease, smin and the rest, and points as `[x, y, z]` |
 | `world/polygon.js` | flat shapes as lists of corners: cut, measure, join |
+| `world/build/joints.js` | **where walls meet**: how wide each opening is and where the plaster stops, one answer for every room at the junction |
 | `world/gen/measure.js` | heights in a room, holes in its floor, which wall a doorway is in |
 | `creatures/kinds.js` | **everything about a kind of creature that is a number**: health, damage, size, speed, side |
 | `creatures/big.js`, `voices.js`, `run.js`, `seen.js`, `ground.js` | what several creatures do the same way |

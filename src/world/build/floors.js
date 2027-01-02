@@ -270,7 +270,7 @@ export const back = (Q, P, s) => {
       b = g(t.b),
       lo = Math.max(0, Math.min(a, b)),
       hi = Math.min(l, Math.max(a, b));
-    if (hi - lo > 0.3)
+    if (hi - lo > (s.what === 'sky' && t.what === 'sky' ? 0.04 : 0.3))
       o.push({ a: { x: s.a.x + ux * lo, z: s.a.z + uz * lo }, b: { x: s.a.x + ux * hi, z: s.a.z + uz * hi } });
   }
   return o;

@@ -63,14 +63,22 @@ function whole(R) {
     L = same(R);
   if (!F.who.t) return L;
   const seen = new Set(L);
-  for (let n = 0; n < L.length && L.length < 300; n++) {
+  for (let n = 0; n < L.length && L.length < 3000; n++) {
     const q = L[n];
     if (!q.key || AIR[q.role]) continue;
     for (const s of q.segs)
       if (s.what === 'sky') {
         // the same floor, drawn by somebody else
         const o = over(q, s);
-        if (o && o.F !== q.F && o.F.kind === q.F.kind && !AIR[o.role])
+        if (
+          o &&
+          o.F !== q.F &&
+          o.F.kind === q.F.kind &&
+          !AIR[o.role] &&
+          o.key &&
+          // and they have to say so too, or the answer would depend on which of the two was asked
+          o.segs.some(u => u.what === 'sky' && over(o, u) === q)
+        )
           for (const m of same(o))
             if (!seen.has(m)) {
               seen.add(m);

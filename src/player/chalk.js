@@ -122,7 +122,6 @@ export function makeChalk({ W, P, M, scene, loaded, ambAt, mk }) {
             y = floorY(R, x + e.nx * 0.1, z + e.nz * 0.1) + up;
           if (
             y > ceilY(R, x, z) - 0.15 ||
-            (R.free || []).some(g => Math.hypot(g.x - x, g.z - z) < g.r + 0.15) ||
             R.props.some(
               p =>
                 Math.hypot(p.x - x, p.z - z) < 0.45 + (p.w || 0) / 2 &&
