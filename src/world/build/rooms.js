@@ -11,6 +11,21 @@ import { SELLS, WET, district, height, laid, sky } from './districts.js';
 import { flight, holesIn } from './flights.js';
 import { banister, climb, few, lip } from '../build.js';
 
+// The edges of a drop. It may be drawn in several pieces, and where one piece meets the next is not an edge
+function rim(V) {
+  const o = [],
+    L = [V];
+  for (let i = 0; i < L.length && i < 12; i++) {
+    const E = holesIn(L[i]);
+    openings(L[i]).forEach((l, n) => {
+      for (const q of l) {
+        if (q.what === 'rail') o.push({ x: q.x, z: q.z, ux: E[n].ux, uz: E[n].uz, hw: q.w / 2 });
+        else if (q.q.role === 'void' && !L.includes(q.q) && Math.hypot(q.x - V.at.x, q.z - V.at.z) < 14) L.push(q.q);
+      }
+    });
+  }
+  return o;
+}
 // some of the drops in the yellow rooms have nothing round them at all. All of one or none of it, and never where the fall would kill you
 function unguarded(V) {
   if (V.role !== 'void' || !V.key) return false;
@@ -32,7 +47,7 @@ export function room(P, ci, cj) {
     A = area(poly);
   sky(P);
   const h = P.role === 'camp' ? 3.45 : P.role === 'way' ? 2.9 : height(P);
-  const beyond = new Map(); // the shape of the hole on the other side of an edge
+  const beyond = new Map(); // the drop on the other side of an edge
   // which sides are open to somebody
   const G = openings(P),
     E = holesIn(P).map((e, i) => ({ ...e, opens: G[i] }));
@@ -95,7 +110,7 @@ export function room(P, ci, cj) {
       } else if (o.what === 'rail') {
         v.pass = 0;
         v.kind = 'rail';
-        beyond.set(v, Q.poly);
+        beyond.set(v, AIR[P.role] ? P : Q);
         yf = AIR[P.role] ? yb : ya;
         if ((AIR[P.role] ? Q : P).F.kind === 'classic' && unguarded(AIR[P.role] ? P : Q)) v.bare = 1;
       } else if (o.what === 'window') {
@@ -348,7 +363,7 @@ export function room(P, ci, cj) {
   if (!F.link) for (const s of F.steps) if (under(F, s.x + s.dx * 0.3, s.z + s.dz * 0.3) === P) few(R, s, base);
   for (const e of R.edges)
     for (const o of e.opens)
-      if (o.o.kind === 'rail' && !R.air) banister(R, e, o, beyond.get(o.o));
+      if (o.o.kind === 'rail' && !R.air) banister(R, e, o, rim(beyond.get(o.o)));
       else if (o.o.kind === 'edge' && !R.pit) lip(R, e, o);
   if (who.t && !F.link)
     lay(R, K => {

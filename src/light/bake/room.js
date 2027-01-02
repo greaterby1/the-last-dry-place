@@ -2,13 +2,15 @@
 import { H as H9, RISE, floorY, ceilY } from '../../world/gen/measure.js';
 import { T } from '../../core/size.js';
 import { glow } from '../glow.js';
-import { partsOf } from '../trace.js';
+import { partsOf, within } from '../trace.js';
 import { M, CARRY } from '../../world/props.js';
 import { clampIn } from './layout.js';
 import { E3, direct } from './direct.js';
 import { G3, bakeDirect, bakeIndirect, gather } from './bounce.js';
-import { Mesh, clamp01, clipCell, half, less, rectOf, ringOf } from './mesh.js';
+import { Mesh, clamp01, clipCell, half, less, rectOf, ringOf, stands } from './mesh.js';
 
+// how thick a floor is. A wall goes down to the ceiling underneath, where the wall down there has come up a hair past it. Any less and there is a crack all round
+const SLAB = 0.35;
 export function buildRoom(W, R) {
   const H = (x, z) => (R.fp ? floorY(R, x, z) : H9(x, z) + R.base);
   const ms = new Mesh(),
@@ -26,7 +28,7 @@ export function buildRoom(W, R) {
     for (const pl of R.air && !R.pit
       ? []
       : R.holes
-        ? R.holes.reduce((L, h) => less(L, rectOf(h)), [poly])
+        ? R.holes.reduce((L, h) => less(L, rectOf(h)), [poly]).filter(stands(poly))
         : R.hole
           ? ringOf(poly, R.hole)
           : [poly]) {
@@ -106,7 +108,9 @@ export function buildRoom(W, R) {
       }
   }
   for (const pl of R.gaps
-    ? [...R.gaps.map(rectOf), ...(R.slots || []).map(rectOf), ...(R.over || []).map(o => o.p)].reduce(less, [poly])
+    ? [...R.gaps.map(rectOf), ...(R.slots || []).map(rectOf), ...(R.over || []).map(o => o.p)]
+        .reduce(less, [poly])
+        .filter(stands(poly))
     : R.gap
       ? ringOf(poly, R.gap)
       : [poly]) {
@@ -198,6 +202,31 @@ export function buildRoom(W, R) {
       ms.i.push(...(g < 0 ? [p, q, t] : [p, t, q]));
     }
   }
+  // where a floor was left out overhead there is no ceiling, and so no seam to close: whatever was put there would hang in the open like a hair.
+  // The pieces of a side, from a to b, that have a ceiling on both sides of them
+  const roofed = (e, a, b) => {
+    const H = [R, ...e.opens.filter(o => o.s1 > a && o.s0 < b).map(o => W?.other(R, o.o))].flatMap(Q => Q?.over || []);
+    if (!H.length) return [[a, b]];
+    const cut = [a, b];
+    for (const { p } of H)
+      p.forEach((u, i) => {
+        const v = p[(i + 1) % p.length],
+          d = q => (q.x - e.ax) * e.nx + (q.z - e.az) * e.nz,
+          s = q => (q.x - e.ax) * e.ux + (q.z - e.az) * e.uz,
+          m = d(u),
+          n = d(v);
+        for (const t of [s(u), s(v), m * n < 0 ? s(u) + ((s(v) - s(u)) * m) / (m - n) : a])
+          if (t > a && t < b) cut.push(t);
+      });
+    cut.sort((p, q) => p - q);
+    return cut
+      .slice(1)
+      .map((q, i) => [cut[i], q])
+      .filter(([p, q]) => {
+        const m = (p + q) / 2;
+        return q - p > 0.01 && !H.some(h => within(h.p, e.ax + e.ux * m, e.az + e.uz * m, -0.05));
+      });
+  };
   // walls
   R.edges.forEach((e, k) => {
     const cu = [0, e.len],
@@ -236,12 +265,24 @@ export function buildRoom(W, R) {
         [bx, bz] = pos(b),
         ca = ceilY(R, ax, az),
         cb = ceilY(R, bx, bz);
-      let y = R.lo - 0.34;
+      let y = R.lo - SLAB;
       for (const [y0, y1] of hs) {
         if (y0 > y) ms.quad(V(a, y, -0.004), V(a, y0, -0.004), V(b, y0, 0.004), V(b, y, 0.004));
         y = Math.max(y, y1);
       }
-      ms.quad(V(a, y, -0.004), V(a, ca + 0.005, -0.004), V(b, cb + 0.005, 0.004), V(b, y, 0.004)); // a hair of overlap, or light leaks through the seams
+      // a hair of overlap, or light leaks through the seams
+      const top = (a, b) => {
+        const [ax, az] = pos(a),
+          [bx, bz] = pos(b);
+        ms.quad(
+          V(a, y, -0.004),
+          V(a, ceilY(R, ax, az) + 0.005, -0.004),
+          V(b, ceilY(R, bx, bz) + 0.005, 0.004),
+          V(b, y, 0.004),
+        );
+      };
+      if (!hs.length || Math.max(ca, cb) - y > 0.02) top(a, b);
+      else for (const [p, q] of roofed(e, a, b)) top(p, q); // no wall is left over the opening, only the seam between two ceilings
     }
     // somebody bricked it up behind
     for (const { o, s0, s1 } of e.opens) {
@@ -261,7 +302,7 @@ export function buildRoom(W, R) {
             s,
             y - R.lo,
           ),
-        y0 = Math.min(o.y0, R.lo - 0.34),
+        y0 = Math.min(o.y0, R.lo - SLAB),
         y1 = o.y1 + 0.006;
       ms.quad(P(s0, y0), P(s0, y1), P(s1, y1), P(s1, y0));
     }
@@ -328,18 +369,28 @@ export function buildRoom(W, R) {
             M.paint,
             c,
           );
-        q(
-          [
-            [x0, y1, z0],
-            [X0, y1, Z0],
-            [X1, y1, Z1],
-            [x1, y1, z1],
-          ],
-          [0, -1, 0],
-          M.paint,
-          c,
-        );
-        if (o.pass) {
+        // the underside of what is over it. If it goes all the way up that is the ceiling, and there may not be one
+        for (const [a, b] of y1 > Math.max(ceilY(R, x0, z0), ceilY(R, x1, z1)) - 0.02
+          ? roofed(e, s0, s1)
+          : [[s0, s1]]) {
+          const u = (a - s0) / (s1 - s0 || 1),
+            v = (b - s0) / (s1 - s0 || 1),
+            at = (p, q, t) => p + (q - p) * t;
+          q(
+            [
+              [at(x0, x1, u), y1, at(z0, z1, u)],
+              [at(X0, X1, u), y1, at(Z0, Z1, u)],
+              [at(X0, X1, v), y1, at(Z0, Z1, v)],
+              [at(x0, x1, v), y1, at(z0, z1, v)],
+            ],
+            [0, -1, 0],
+            M.paint,
+            c,
+          );
+        }
+        if (o.pass && R.air && W?.other(R, o)?.air) {
+          // nobody walks through here: there is no floor on either side of it
+        } else if (o.pass) {
           const same = Math.abs(o.base - R.base) < 0.5,
             H = (x, z) => H9(x, z) + o.base,
             h = same ? (x, z) => floorY(R, x, z) : () => -99,

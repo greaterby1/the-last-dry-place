@@ -48,7 +48,7 @@ const bar = (p, x0, x1, y0, y1, z, posts = 1) => {
 // In the yellow rooms nobody ever put up a railing. There is a short wall, papered like the rest, or there is nothing
 const YEL = R => R.D === 'classic',
   THICK = 0.14,
-  ON = 0.11, // where there is no corner it goes on a little, into the next piece of it or into the wall
+  ON = 0.11, // where it comes to a wall it goes on a little, into it
   CAP = [0.7, 0.65, 0.46];
 function parapet(p, x0, x1, y0, y1, z, d = THICK, sunk = 0.02, o = {}) {
   const L = x1 - x0,
@@ -393,36 +393,39 @@ export function few(R, s, base) {
     y1: base + H + 2,
   });
 }
-// the slant a short wall is cut on at a corner of the hole, so that it meets the next one round it along one line
-function slant(hole, x, z) {
-  const n = hole.length;
-  for (let i = 0; i < n; i++) {
-    const v = hole[i];
-    if (Math.hypot(v.x - x, v.z - z) > 0.06) continue;
-    const a = hole[(i + n - 1) % n],
-      b = hole[(i + 1) % n],
-      p = Math.hypot(v.x - a.x, v.z - a.z) || 1,
-      q = Math.hypot(b.x - v.x, b.z - v.z) || 1,
-      c = ((v.x - a.x) * (b.x - v.x) + (v.z - a.z) * (b.z - v.z)) / p / q;
-    return Math.min(1.5, Math.sqrt(Math.max(0, 1 - c) / Math.max(0.01, 1 + c)));
+// Where this edge of a drop ends, and another begins, both are cut on the one line half way between them: how far along that goes for every metre across.
+// null if nothing begins there. (x, z) is the end of it, and g which end
+function slant(e, o, rim, g) {
+  const [x, z] = [e.ax + e.ux * (g ? o.s1 : o.s0), e.az + e.uz * (g ? o.s1 : o.s0)],
+    s = g ? -1 : 1;
+  for (const r of rim) {
+    if (Math.hypot(r.x - o.o.x, r.z - o.o.z) < 0.05) continue; // this one
+    for (const k of [-1, 1]) {
+      if (Math.hypot(r.x + r.ux * r.hw * k - x, r.z + r.uz * r.hw * k - z) > 0.08) continue;
+      const dx = e.ux * s - r.ux * k,
+        dz = e.uz * s - r.uz * k,
+        a = dx * e.ux + dz * e.uz,
+        b = dx * e.nx + dz * e.nz;
+      return Math.abs(b) < 0.02 ? 0 : Math.max(-1.5, Math.min(1.5, a / b));
+    }
   }
-  return 0;
+  return null;
 }
-export function banister(R, e, o, hole) {
+// rim: every edge there is round the whole of the drop, whoever's piece of it that is
+export function banister(R, e, o, rim) {
   const p = [],
-    y = o.o.yf,
-    at = s => [e.ax + e.ux * s, e.az + e.uz * s];
+    y = o.o.yf;
   if (YEL(R)) {
-    const a = slant(hole, ...at(o.s0)),
-      b = slant(hole, ...at(o.s1)),
-      x0 = o.s0 - (a ? 0 : ON),
-      x1 = o.s1 + (b ? 0 : ON),
-      cut = { ly: o.o.bare ? y + 0.05 : y + 1.1, ...(a ? { m0: -a } : {}), ...(b ? { m1: b } : {}) };
+    const a = slant(e, o, rim, 0),
+      b = slant(e, o, rim, 1),
+      x0 = o.s0 - (a === null ? ON : 0),
+      x1 = o.s1 + (b === null ? ON : 0),
+      cut = { ly: o.o.bare ? y + 0.05 : y + 1.1, ...(a ? { m0: a } : {}), ...(b ? { m1: b } : {}) };
     if (!o.o.bare) parapet(p, x0, x1, y, y, 0, THICK, 0, cut);
     // and the edge of the floor, which is there either way
     p.push({
       x: (x0 + x1) / 2,
-      y: y - 0.37, // a little below the ceiling underneath, or the two would be in the same place
+      y: y - 0.37, // a little past the ceiling underneath. Level with it the two would be in the same place, and short of it there is a gap
       z: 0,
       w: x1 - x0,
       h: o.o.bare ? 0.372 : 0.37,
