@@ -103,7 +103,7 @@ Every room is its own mesh with its own light, so anything that lies across a jo
 ## Ways between floors
 
 - **The shapes** (straight, landing, well, corkscrew, ramp, switchback, and steep ones for tight spots) are in `world/build/ways.js`, each in its own measure. `LIKES` there says what each kind of place builds, `RUNGS` how often it is only a ladder.
-- **Where one goes** is settled in `world/build/flights.js`: it has to fit on both floors, leave every door reachable (`walks`), keep off other stairs, and would rather stand against a wall. A ladder is for where nothing else fits.
+- **Where one goes** is settled in `world/build/flights.js`: it has to fit on both floors, leave every door reachable (`walks`), keep off other stairs (two near each other are settled in order, and the second keeps clear), join the same parts of the building the plan meant, and would rather stand against a wall. A ladder is for where nothing else fits.
 - **Over the hole you belong to the lower room, beside it to the upper one.** `slide` in `live/collision.js` settles that. Get it wrong and people stand on nothing.
 - **Ramps and corkscrews** are walked on by sums (`R.ramps`, `R.coils`); the `ghost` boxes in them are only for light and heads.
 - **After touching any of it:** `npm run build`, then `node tools/stairs-walk.cjs 7` walks up and down every one near the start, in the middle and along both sides.

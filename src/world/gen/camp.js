@@ -7,7 +7,7 @@ export function clearStairs(R) {
   // nothing hangs in the way of one either
   const own = new Set(R.struct),
     hung = p =>
-      (p.up || (p.y || 0) > R.lo + 1.2) &&
+      (p.up || (p.y || 0) >= R.lo + 0.3) &&
       !own.has(p) &&
       p.k !== 'column' &&
       R.foot.some(
@@ -16,7 +16,8 @@ export function clearStairs(R) {
           Math.abs((p.x - f.x) * f.ux + (p.z - f.z) * f.uz) < f.hx + big(p) &&
           Math.abs(-(p.x - f.x) * f.uz + (p.z - f.z) * f.ux) < f.hz + big(p),
       );
-  const big = p => (({ table: 0.95, desk: 0.75, sofa: 0.9, bed: 0.95, boxes: 0.6 })[p.k] || 0.33) * (p.s || 1),
+  const big = p =>
+      (({ table: 0.95, desk: 0.75, sofa: 0.9, bed: 0.95, boxes: 0.6 })[p.k] || Math.max(0.33, p.rad || 0)) * (p.s || 1),
     under = p =>
       !p.hang &&
       !p.lv &&

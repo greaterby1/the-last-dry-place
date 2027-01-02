@@ -60,7 +60,7 @@ Object.assign(netPlug, {
   flood,
   shut,
   inside,
-  v: 24,
+  v: 25,
   crew: () => crew2,
   onBoard: () => mapBoard(MAP),
   pin: (l, f, q) => {
