@@ -743,6 +743,8 @@ export function buildRoom(W, R) {
       thin = Math.max(q.w, q.d, q.h) * k < 0.12 || q.n;
     const face = (nx, ny, nz, f, W2, H2) => {
       // f(u,v) -> local point
+      // a wall at the edge of a drop has one side hanging out over it, which is not in this room. What light there is on it is what there is just over the top
+      const lit = q.ly !== undefined && nz < 0 ? (x, y, z, ...n) => vl(x, p.y + q.ly, z, ...n) : vl;
       if (id === M.scope) {
         const Nw = [nx * c + nz * s, ny, -nx * s + nz * c],
           L = [nz > 0 ? W2 : 0, H2, Math.abs(Math.sin(bxx * 12.9 + y0 * 78.2 + bz * 37.7) * 43758.5) % 1, 1];
@@ -780,7 +782,7 @@ export function buildRoom(W, R) {
         }); /* part of it may be sunk in the wall next door */
       else if (thin || Math.min(W2, H2) < 0.03) {
         const m = f(0.5, 0.5),
-          l = vl(...w(...m), ...Nw);
+          l = lit(...w(...m), ...Nw);
         L = [l, l, l, l];
       } else
         L = [
@@ -788,7 +790,7 @@ export function buildRoom(W, R) {
           [0.92, 0.08],
           [0.92, 0.92],
           [0.08, 0.92],
-        ].map(([u, v]) => vl(...w(...f(u, v)), ...Nw));
+        ].map(([u, v]) => lit(...w(...f(u, v)), ...Nw));
       const nu = q.big ? Math.ceil(W2 / 0.7) : 1,
         nv = q.big ? Math.ceil(H2 / 0.7) : 1;
       if (nu * nv > 1) {
@@ -799,7 +801,7 @@ export function buildRoom(W, R) {
               v = j / nv,
               k = [0.02 + 0.96 * u, 0.02 + 0.96 * v],
               a = w(...f(u, v));
-            g.push(ms.vert(...a, ...Nw, vl(...w(...f(...k)), ...Nw), id, col, u * W2, v * H2));
+            g.push(ms.vert(...a, ...Nw, lit(...w(...f(...k)), ...Nw), id, col, u * W2, v * H2));
           }
         for (let j = 0; j < nv; j++)
           for (let i = 0; i < nu; i++) {
@@ -932,9 +934,9 @@ export function bakeRoom(W, id) {
   const R = W.room(id);
   if (!R.dir) bakeDirect(W, R);
   for (const o of R.opens)
-    if (o.full && o.hw > 0.7) {
+    if (o.one && o.hw > 0.7) {
       const N = W.other(R, o);
-      if (N && !N.air && !N.dir && N.area < 120) bakeDirect(W, N);
+      if (N && !N.dir && N.area < 120) bakeDirect(W, N);
     } /* what the light does next door has to be known as exactly as what it does here, or the floor changes colour at the join */
   const lm = bakeIndirect(W, R),
     n = R.aw * R.ah,

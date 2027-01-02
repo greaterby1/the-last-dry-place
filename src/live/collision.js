@@ -28,6 +28,8 @@ export function top(R, x, z, m, y, up) {
   }
   return t;
 }
+// some edges have nothing at them. Only you would walk over one
+const goes = (o, b) => o.pass || (o.bare && b === player);
 // does this wall stop at a corner where the next side is open
 const without = (R, x, z, m) => R.edges.some(e => (x - e.ax) * e.nx + (z - e.az) * e.nz < -m);
 export function slide(b, dx, dz, r, h, wmin, climb = 0.45) {
@@ -82,7 +84,7 @@ export function slide(b, dx, dz, r, h, wmin, climb = 0.45) {
         let pass = null;
         for (const k of e.opens)
           if (
-            k.o.pass &&
+            goes(k.o, b) &&
             !(k.o.kind === 'edge' && b !== player) &&
             t > k.s0 - 0.06 &&
             t < k.s1 + 0.06 &&
@@ -110,8 +112,8 @@ export function slide(b, dx, dz, r, h, wmin, climb = 0.45) {
             }
           }
         } else if (
-          (t < 0 && e.opens.some(k => k.o.pass && k.s0 < 0.06 && !shut(k.o))) ||
-          (t > e.len && e.opens.some(k => k.o.pass && k.s1 > e.len - 0.06 && !shut(k.o)))
+          (t < 0 && e.opens.some(k => goes(k.o, b) && k.s0 < 0.06 && !shut(k.o))) ||
+          (t > e.len && e.opens.some(k => goes(k.o, b) && k.s1 > e.len - 0.06 && !shut(k.o)))
         )
           continue; // an open side does not go on past its own end
         else if ((t < 0 || t > e.len) && d > -e.t - 0.03) {

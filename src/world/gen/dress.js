@@ -1,4 +1,5 @@
 // From a bare room to a dressed one: what hangs, what fell, what the street gets.
+import { repaper } from '../build.js';
 import { hash, rng } from '../../core/rng.js';
 import { M } from '../props.js';
 import { build as levels } from '../levels.js';
@@ -72,6 +73,7 @@ function unhang(R) {
 
 export function dress2(R, r, start) {
   dress0(R, r, start);
+  repaper(R);
   const up = l =>
     !l.pt &&
     [

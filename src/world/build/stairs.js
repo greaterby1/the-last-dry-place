@@ -6,7 +6,18 @@ import { DROP, WIDE } from './flights.js';
 
 // ---- the carpentry. Boxes, and as few as will do
 export const MET = [0.16, 0.16, 0.165],
-  frame = (x, z, yaw, parts) => ({ k: 'struct', x, z, y: 0, yaw, s: 1, parts, rad: 0, hang: 1 });
+  frame = (x, z, yaw, parts) => ({
+    k: 'struct',
+    x,
+    z,
+    y: 0,
+    yaw,
+    s: 1,
+    parts,
+    rad: 0,
+    hang: 1,
+    ...(parts.some(q => q.paper) ? { both: 1 } : {}),
+  });
 const TREAD = {
     hotel: [MAT.wood, [0.36, 0.24, 0.16]],
     home: [MAT.wood, [0.42, 0.32, 0.21]],
@@ -34,6 +45,33 @@ const bar = (p, x0, x1, y0, y1, z, posts = 1) => {
     for (let i = 0; i <= n; i++)
       p.push({ x: x0 + (L * i) / n, y: y0 + (sl * L * i) / n, z, w: 0.035, h: 0.95, d: 0.035, m: MAT.metal, c: MET });
 };
+// In the yellow rooms nobody ever put up a railing. There is a short wall, papered like the rest, or there is nothing
+const YEL = R => R.D === 'classic',
+  THICK = 0.14,
+  ON = 0.11, // where there is no corner it goes on a little, into the next piece of it or into the wall
+  CAP = [0.7, 0.65, 0.46];
+function parapet(p, x0, x1, y0, y1, z, d = THICK, sunk = 0.02, o = {}) {
+  const L = x1 - x0,
+    sh = (y1 - y0) / L,
+    at = { x: (x0 + x1) / 2, z, ...(sh ? { sh } : {}), ...o },
+    y = (y0 + y1) / 2;
+  p.push(
+    { ...at, y: y - sunk, w: L, h: 0.95 + sunk, d, m: MAT.paper, c: CAP, paper: 1, ...(sh ? {} : { big: 1 }) },
+    { ...at, y: y + 0.95, w: L, h: 0.03, d: d + 0.03, m: MAT.paint, c: CAP },
+  );
+}
+// one side of a stair, or of the hole it comes up through. out: which way is away from the hole
+const side = (R, p, x0, x1, y0, y1, z, out = 0, posts = 1) =>
+  YEL(R) ? parapet(p, x0, x1, y0, y1, z + out * 0.05, 0.1, y0 === y1 ? 0.02 : 0.3) : bar(p, x0, x1, y0, y1, z, posts);
+// the paper is not chosen until the room is furnished
+export function repaper(R) {
+  for (const s of R.struct)
+    for (const q of s.parts)
+      if (q.paper) {
+        q.m = R.wm;
+        q.c = R.wall;
+      }
+}
 function rungs(R, f, from, lo, up) {
   // no room for stairs: a hole, and a ladder up one side of it. Nothing that lives here will use it
   const c = f.dx,
@@ -93,8 +131,8 @@ function rungs(R, f, from, lo, up) {
     const p = [],
       q = [],
       w = DROP + 0.03;
-    for (const g of [-1, 1]) bar(p, -DROP, DROP, f.y1, f.y1, g * w);
-    bar(q, -DROP, DROP, f.y1, f.y1, -w, 0);
+    for (const g of [-1, 1]) side(R, p, YEL(R) ? -DROP - 0.13 : -DROP, DROP, f.y1, f.y1, g * w, g);
+    side(R, q, -DROP, DROP, f.y1, f.y1, -w, -1, 0);
     R.struct.push(frame(f.x, f.z, yaw, p), frame(f.x, f.z, yaw + Math.PI / 2, q));
     const box = (a, b, w, d, only) => {
       const [x, z] = at(a, b);
@@ -170,6 +208,10 @@ export function climb(R, f, from, lo, up) {
     hole.y0 = R.c0;
     for (let i = 0; i < n; i++)
       p.push({ x: (i + 0.5) * tr, y: f.y0 + i * rs, z: 0, w: tr, h: rs, d: WIDE * 2 - 0.06, m, c: cc, deck: 1 });
+    // with a yellow room at either end the side of it stops level with the floor above, where the sides of the hole take over
+    const e = [f.low, f.up].some(q => q.F.kind === 'classic')
+      ? 0.1 + ((f.run - 0.14) * (H - rs - 0.98)) / (H - rs)
+      : f.run - 0.04;
     for (const g of [-1, 1]) {
       p.push({
         x: f.run / 2,
@@ -182,7 +224,7 @@ export function climb(R, f, from, lo, up) {
         c: MET,
         sh: H / f.run,
       });
-      bar(p, 0.1, f.run - 0.04, f.y0 + rs, f.y1, g * (WIDE - 0.03));
+      side(R, p, 0.1, e, f.y0 + rs, f.y0 + rs + ((H - rs) * (e - 0.1)) / (f.run - 0.14), g * (WIDE - 0.03));
     }
     R.struct.push(frame(f.x, f.z, yaw, p));
     // your head gets to the ceiling well before the hole in the floor above begins. So the ceiling is cut back over the lower steps, and slopes up to meet it
@@ -234,9 +276,9 @@ export function climb(R, f, from, lo, up) {
     const p = [],
       a = -half,
       b = half;
-    for (const g of [-1, 1]) bar(p, a, b, f.y1, f.y1, g * (hole.hz + 0.03));
+    for (const g of [-1, 1]) side(R, p, YEL(R) ? a - 0.13 : a, b, f.y1, f.y1, g * (hole.hz + 0.03), g);
     const q = [];
-    bar(q, -hole.hz, hole.hz, f.y1, f.y1, 0, 0);
+    side(R, q, -hole.hz, hole.hz, f.y1, f.y1, 0, -1, 0);
     R.struct.push(
       frame(hx, hz, yaw, p),
       frame(f.x + f.dx * (f.cut - 0.03), f.z + f.dz * (f.cut - 0.03), yaw + Math.PI / 2, q),
@@ -298,7 +340,7 @@ export function few(R, s, base) {
     });
   if (s.up > 0) {
     for (const g of [-1, 1]) {
-      bar(p, 0.06, run - 0.1, base + H, base + rs, g * (w - 0.03));
+      side(R, p, 0.06, run - 0.1, base + H, base + rs, g * (w - 0.03));
       R.block.push([x - s.dz * g * w, z + s.dx * g * w, cc, ss, run / 2 - 0.2, 0.03, base, base + H + 0.8]);
     }
     R.stairs.push({
@@ -335,7 +377,7 @@ export function few(R, s, base) {
     });
     (R.dips ||= []).push({ x, z, c: cc, s: ss, hx: run / 2 + 0.02, hz: w, y: base - H, n, rs, tr });
     for (const g of [-1, 1]) {
-      bar(p, 0.06, run, base, base, g * (w + 0.04));
+      side(R, p, 0.06, run, base, base, g * (w + 0.04), g);
       R.block.push([x - s.dz * g * (w + 0.05), z + s.dx * g * (w + 0.05), cc, ss, run / 2, 0.04, base, base + 0.95]);
     }
   }
@@ -351,9 +393,47 @@ export function few(R, s, base) {
     y1: base + H + 2,
   });
 }
-export function banister(R, e, o) {
+// the slant a short wall is cut on at a corner of the hole, so that it meets the next one round it along one line
+function slant(hole, x, z) {
+  const n = hole.length;
+  for (let i = 0; i < n; i++) {
+    const v = hole[i];
+    if (Math.hypot(v.x - x, v.z - z) > 0.06) continue;
+    const a = hole[(i + n - 1) % n],
+      b = hole[(i + 1) % n],
+      p = Math.hypot(v.x - a.x, v.z - a.z) || 1,
+      q = Math.hypot(b.x - v.x, b.z - v.z) || 1,
+      c = ((v.x - a.x) * (b.x - v.x) + (v.z - a.z) * (b.z - v.z)) / p / q;
+    return Math.min(1.5, Math.sqrt(Math.max(0, 1 - c) / Math.max(0.01, 1 + c)));
+  }
+  return 0;
+}
+export function banister(R, e, o, hole) {
   const p = [],
-    y = o.o.yf;
+    y = o.o.yf,
+    at = s => [e.ax + e.ux * s, e.az + e.uz * s];
+  if (YEL(R)) {
+    const a = slant(hole, ...at(o.s0)),
+      b = slant(hole, ...at(o.s1)),
+      x0 = o.s0 - (a ? 0 : ON),
+      x1 = o.s1 + (b ? 0 : ON),
+      cut = { ly: o.o.bare ? y + 0.05 : y + 1.1, ...(a ? { m0: -a } : {}), ...(b ? { m1: b } : {}) };
+    if (!o.o.bare) parapet(p, x0, x1, y, y, 0, THICK, 0, cut);
+    // and the edge of the floor, which is there either way
+    p.push({
+      x: (x0 + x1) / 2,
+      y: y - 0.37, // a little below the ceiling underneath, or the two would be in the same place
+      z: 0,
+      w: x1 - x0,
+      h: o.o.bare ? 0.372 : 0.37,
+      d: o.o.bare ? 0.08 : THICK,
+      m: MAT.paint,
+      c: CAP,
+      ...cut,
+    });
+    R.struct.push({ ...frame(e.ax, e.az, Math.atan2(e.nx, e.nz), p), both: 1 });
+    return;
+  }
   bar(p, o.s0 + 0.03, o.s1 - 0.03, y, y, 0.05);
   p.push({
     x: (o.s0 + o.s1) / 2,

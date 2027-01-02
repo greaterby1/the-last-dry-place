@@ -366,9 +366,9 @@ function install(m) {
   {
     const me = loaded.get(m.id);
     for (const o of R.opens)
-      if (o.full && o.hw > 0.3 && !o.stair) {
+      if (o.one && o.hw > 0.3 && !o.stair) {
         const N = loaded.get(o.a === m.id ? o.b : o.a);
-        if (N && !N.R.air && !R.air && knit(me, N, o, N.g.visible ? 1 : 0.5) && !N.g.visible) N.tex.needsUpdate = true;
+        if (N && knit(me, N, o, N.g.visible ? 1 : 0.5) && !N.g.visible) N.tex.needsUpdate = true;
       }
   } // before the first of it goes to the card
   for (const o of R.opens) if (o.leaf && !doors.has(o.id)) mkDoor(o);

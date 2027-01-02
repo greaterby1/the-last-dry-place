@@ -11,6 +11,16 @@ import { SELLS, WET, district, height, laid, sky } from './districts.js';
 import { flight, holesIn } from './flights.js';
 import { banister, climb, few, lip } from '../build.js';
 
+// some of the drops in the yellow rooms have nothing round them at all. All of one or none of it, and never where the fall would kill you
+function unguarded(V) {
+  if (V.role !== 'void' || !V.key) return false;
+  sky(V);
+  return (
+    V.under.length > 0 &&
+    V.under.every(o => !AIR[o.R.role] && o.R.role !== 'solid') &&
+    hash(...(V.key.match(/-?\d+/g) || [0]).map(Number), V.F.k, 1731) % 100 < 40
+  );
+}
 export function room(P, ci, cj) {
   const F = P.F,
     id = idOf(P),
@@ -22,6 +32,7 @@ export function room(P, ci, cj) {
     A = area(poly);
   sky(P);
   const h = P.role === 'camp' ? 3.45 : P.role === 'way' ? 2.9 : height(P);
+  const beyond = new Map(); // the shape of the hole on the other side of an edge
   // which sides are open to somebody
   const G = openings(P),
     E = holesIn(P).map((e, i) => ({ ...e, opens: G[i] }));
@@ -84,7 +95,9 @@ export function room(P, ci, cj) {
       } else if (o.what === 'rail') {
         v.pass = 0;
         v.kind = 'rail';
+        beyond.set(v, Q.poly);
         yf = AIR[P.role] ? yb : ya;
+        if ((AIR[P.role] ? Q : P).F.kind === 'classic' && unguarded(AIR[P.role] ? P : Q)) v.bare = 1;
       } else if (o.what === 'window') {
         v.pass = 0;
         v.kind = 'glass';
@@ -126,7 +139,10 @@ export function room(P, ci, cj) {
         v.deck = 1;
       }
       v.h = v.y1 - yf;
-      v.full = o.open && Math.abs(lidAt(P, x, z) - lidAt(Q, x, z)) < 0.05;
+      const level = Math.abs(lidAt(P, x, z) - lidAt(Q, x, z)) < 0.05;
+      v.full = o.open && level;
+      // one ceiling, with or without a floor under it: what is lit on one side of this is lit the same on the other
+      v.one = level && (v.full || v.kind === 'rail' || v.kind === 'edge' || !!(AIR[P.role] && AIR[Q.role])) ? 1 : 0;
       v.seam =
         kind !== Q.F.kind /* a trim and a beam where one kind of place becomes another, and nowhere else */ ? 1 : 0;
       o.o = v;
@@ -332,7 +348,7 @@ export function room(P, ci, cj) {
   if (!F.link) for (const s of F.steps) if (under(F, s.x + s.dx * 0.3, s.z + s.dz * 0.3) === P) few(R, s, base);
   for (const e of R.edges)
     for (const o of e.opens)
-      if (o.o.kind === 'rail' && !R.air) banister(R, e, o);
+      if (o.o.kind === 'rail' && !R.air) banister(R, e, o, beyond.get(o.o));
       else if (o.o.kind === 'edge' && !R.pit) lip(R, e, o);
   if (who.t && !F.link)
     lay(R, K => {
