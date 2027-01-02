@@ -144,7 +144,14 @@ const plainStairs = (t, k) => {
     a !== 'gap' &&
     b !== 'gap' &&
     a !== 'camp' &&
-    hash01(t.h, k, 1251) < (a === 'basement' || b === 'basement' ? 0.34 : a === 'shaft' || b === 'shaft' ? 0.46 : 0.27)
+    hash01(t.h, k, 1251) <
+      (a === 'basement' || b === 'basement'
+        ? 0.34
+        : a === 'shaft' || b === 'shaft'
+          ? 0.46
+          : a === 'classic' || b === 'classic'
+            ? 0.4
+            : 0.27)
     ? heart(t)
     : null;
 };

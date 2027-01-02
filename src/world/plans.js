@@ -12,7 +12,7 @@ const KIND = {
   home: { P: 15.5, D: 12.6, w: 0, jit: 0.35, f: home },
   blank: { P: 38, D: 29, w: 0, jit: 0.5, f: blank },
   shaft: { P: 25, D: 23, w: 0, jit: 0.55, f: shaft },
-  classic: { P: 27, D: 23, w: 0, jit: 0.45, f: classic },
+  classic: { P: 32.5, D: 27.8, w: 0, jit: 0.45, f: classic },
   warren: { P: 23, D: 17, w: 0, jit: 0.4, f: home },
   basement: { P: 29, D: 22, w: 0, jit: 0.45, f: home },
 };
@@ -535,9 +535,9 @@ class Plan {
         if (e.w < 1.5 || (e.a.g !== undefined && e.a.g === e.b.g)) continue;
         const q = r(),
           far = root(e.a.key) !== root(e.b.key);
-        if (q < (far ? 0.34 : 0.16)) put(e, 0, e.w, 'sky');
-        else if (q < (far ? 0.74 : 0.34) && e.w > 2.4) {
-          const w = e.w * r.r(0.35, 0.72),
+        if (q < (far ? 0.11 : 0.04)) put(e, 0, e.w, 'sky');
+        else if (q < (far ? 0.47 : 0.15) && e.w > 2.4) {
+          const w = Math.max(1.3, e.w * r.r(0.28, 0.58)),
             s = r.p(0.75) ? (r.p(0.5) ? 0 : e.w - w) : r() * (e.w - w);
           put(e, s, s + w, 'sky');
         } else continue;
@@ -1154,14 +1154,14 @@ function classic(x0, x1, y0, y1, r) {
     return o;
   }
   const small = q < 0.55,
-    lim = small ? [9, 26] : [22, 70],
+    lim = small ? [30, 80] : [52, 136],
     go = (a, b, c, d, n) => {
       const w = b - a,
         h = d - c,
         A = w * h,
         side = r.p(0.5);
-      if (A < r.r(...lim) || Math.max(w, h) < (small ? 4.4 : 6.5) || n > 7) {
-        const p = Math.min(w, h) > 3.6 && A > 16 && r.p(0.34);
+      if (A < r.r(...lim) || Math.max(w, h) < (small ? 6.4 : 8.4) || n > 7) {
+        const p = Math.min(w, h) > 3.6 && A > 24 && r.p(0.24);
         if (!p) return R(a, b, c, d);
         const k = g++,
           x = a + w * r.r(0.38, 0.62),

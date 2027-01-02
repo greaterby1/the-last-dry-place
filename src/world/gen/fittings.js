@@ -102,6 +102,7 @@ export function wire(ci, cj, rooms, k = 0) {
           !R.fluid &&
           !R.nest &&
           !R.an &&
+          !R.harbor &&
           !R.foot.length &&
           !R.half &&
           R.area > 7 &&
@@ -117,6 +118,7 @@ export function wire(ci, cj, rooms, k = 0) {
   }
   for (const R of rooms) {
     if (R.lab || (R.kind === 'bare' && !put)) continue;
+    if (R.harbor) continue; // its lamps have never gone out
     if (put) R.pw = id;
     else if (R.shut && !R.camp && !R.an && Math.hypot(R.x - 18, R.z - 18) > 20 && rng(hash(R.rs, 981)).p(0.6)) {
       const c = onWall(R, 'lswitch', rng(hash(R.rs, 983)), 1);

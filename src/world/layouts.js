@@ -507,14 +507,14 @@ export const WINGS = {
       H = y1 - y0,
       v = Q.wing + r.r(-0.09, 0.09);
     if (Math.min(W, H) < 9) return null;
-    if (v > 0.7) {
+    if (v > 0.84) {
       // hardly any walls at all: short lengths of them, standing about in the open, and nothing they belong to
       return field(
         x0,
         x1,
         y0,
         y1,
-        strew([x0, x1, y0, y1], r, Math.round((W * H) / r.r(38, 110)), {
+        strew([x0, x1, y0, y1], r, Math.round((W * H) / r.r(26, 60)), {
           fat: 0,
           long: [1.8, r.r(4, 9)],
           none: 6,
@@ -523,7 +523,7 @@ export const WINGS = {
     }
     if (v > 0.43)
       // a broad way through, and big plain rooms standing open to each other on both sides of it
-      return along(x0, x1, y0, y1, r, Q.G, WIDTH.classic, 1, [26, 80], 3.4, { way: 'open', room: 'open' }).map(
+      return along(x0, x1, y0, y1, r, Q.G, WIDTH.classic, 1, [52, 122], 4.8, { way: 'open', room: 'open' }).map(
         (c, n) => (c.way || c.role === 'solid' ? c : { ...c, g: n + 2 }),
       );
     return null;

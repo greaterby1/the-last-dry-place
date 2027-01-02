@@ -95,7 +95,7 @@ export function makeMass(X) {
     const m = new Map(),
       Q = [];
     for (const g of to) {
-      const p = { d: 0, via: null, x: g.x, z: g.z, bar: !!g.R.camp || X.out(g.R) <= 3 };
+      const p = { d: 0, via: null, x: g.x, z: g.z, bar: !!g.R.camp || !!g.R.harbor || X.out(g.R) <= 3 };
       m.set(g.R.id, p);
       Q.push([0, g.R, g.x, g.z, p]);
     }

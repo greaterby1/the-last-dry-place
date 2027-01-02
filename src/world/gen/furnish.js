@@ -3,6 +3,7 @@ import { hash, rng, noise } from '../../core/rng.js';
 import { FOOT, M } from '../props.js';
 import { bulkheads, scene } from '../scenes.js';
 import { scatter, loose } from '../items/scatter.js';
+import { harbor } from '../items/harbor.js';
 import { wrong, wrongAt } from '../items/wrong.js';
 import { shop } from '../shop.js';
 import { B, along, struct } from '../hang.js';
@@ -59,6 +60,7 @@ export function dress0(R, r, start) {
   // light
   R.lights = [];
   let mode =
+    (R.harbor && 'on') ||
     (!start && R.role !== 'road' && R.role !== 'yard' && zone(R, rng(R.rs + 1801))) ||
     (R.panes
       ? r.pick(['gaps', 'on', 'on'])
@@ -687,7 +689,7 @@ export function dress0(R, r, start) {
   {
     const q = rng(R.rs + 505),
       ctx = { H, inside, free, hang, roomy, ceil: (x, z) => ceilY(R, x, z) },
-      Z = R.camp || start ? null : wrongAt(R.x, R.z);
+      Z = R.camp || R.harbor || start ? null : wrongAt(R.x, R.z);
     if (R.h > 1.4) scatter(R, q, ctx);
     if (Z && !R.leak) {
       wrong(R, q, Z, ctx);
@@ -718,4 +720,5 @@ export function dress0(R, r, start) {
   R.nest = far && !R.lev && (R.fluid ? f.p(0.26) : f.p(0.004));
   R.figure = far && !R.nest && !R.leak && f.p(0.02);
   R.lost = far && !R.nest && !R.figure && !R.leak && R.area > 9 && f.p(0.012);
+  if (R.harbor) harbor(R, rng(R.rs + 885), wall);
 }

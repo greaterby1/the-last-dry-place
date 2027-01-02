@@ -13,7 +13,7 @@ const HOLED = {
   shaft: 0.3,
   blank: 0.3,
   basement: 0.3,
-  classic: 0.13,
+  classic: 0.27,
   warren: 0.16,
   office: 0.07,
   archive: 0.1,

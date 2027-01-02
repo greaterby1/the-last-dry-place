@@ -42,6 +42,8 @@ import { say } from '../ui/say.js';
 import { lab } from '../camp/laboratory.js';
 import { movers } from '../camp/settling.js';
 import { bookOn } from '../ui/notebook.js';
+import { pictures, unsold } from '../player/interest.js';
+import { atPortal } from '../camp/harbors.js';
 import { showCams } from '../render/camcorders.js';
 import { afterFrame, tickCam } from '../player/camera.js';
 import { tags } from '../net/session.js';
@@ -475,8 +477,10 @@ function showHints(go1) {
           ? shop.tag(sg)
           : bd
             ? mapNew(MAP)
-              ? `Hand in ${rooms(mapNew(MAP))}`
-              : 'Map, up to date'
+              ? `Hand in ${rooms(mapNew(MAP))}${unsold() ? ' and ' + pictures(unsold()) : ''}`
+              : unsold()
+                ? `Hand in ${pictures(unsold())}`
+                : 'Map, up to date'
             : sw
               ? sw.big
                 ? 'Breaker'
@@ -499,11 +503,13 @@ function showHints(go1) {
                         ? shop.wedged(aimed().o.id)
                           ? 'Wedged'
                           : 'Blocked'
-                        : viewfinder.up
-                          ? 'Kick the door'
-                          : save.kicked
-                            ? 'Door'
-                            : 'Door. E kicks it';
+                        : atPortal()
+                          ? 'Go to a harbor'
+                          : viewfinder.up
+                            ? 'Kick the door'
+                            : save.kicked
+                              ? 'Door'
+                              : 'Door. E kicks it';
     const foe = !TOUCH && !player.grab && !player.hid && !carry.small && go1 && !bookOn && !mapOn && fight.front(),
       kk = foe || fight.grip || viewfinder.up ? 'E' : 'Click';
     if ($('hintk').textContent !== kk) $('hintk').textContent = kk;

@@ -21,7 +21,7 @@ import { cents } from '../core/math.js';
 
 const wetT = new Map();
 /* how long each rain that was already here has left */ export function openLeak(R, far, long) {
-  if (R.camp) return;
+  if (R.camp || R.harbor) return;
   note('leak');
   const w0 = leaks.get(R.id);
   if (w0?.m) {
@@ -192,7 +192,7 @@ export function rainTold(d, roomOf, num) {
       t = num(a[4], 0, 9999),
       life = num(a[5], 0, 9999),
       pud = num(a[6], 0, 6);
-    if (!R || R.camp || !loaded.has(R.id) || (k && dried.has(k))) continue;
+    if (!R || R.camp || R.harbor || !loaded.has(R.id) || (k && dried.has(k))) continue;
     let l = leaks.get(R.id);
     if (over) {
       // it has been stopped there, so it stops here

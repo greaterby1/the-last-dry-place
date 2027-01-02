@@ -40,7 +40,7 @@ The movers wear white. They come through in pairs with cots, a blanket and a lam
 ## The lie of the land
 
 The building is made of big areas, each a couple of minutes to walk straight across: offices, homes, a hotel, a school-like warren, archives, shops, shafts,
-(supermarkets with every lane closed, petrol stations under a ceiling, shuttered shopfronts), blank white rooms, and the yellow rooms, with their half walls and carpeted slopes. The yellow always starts a short walk east of the camp. Some of the homes and hotels are built around a courtyard: lawns, paths and five storeys of windows, all of it indoors.
+(supermarkets with every lane closed, petrol stations under a ceiling, shuttered shopfronts), blank white rooms, and the yellow rooms, with their half walls and carpeted slopes, which go up a storey and down as well as on. The yellow always starts a short walk east of the camp. Some of the homes and hotels are built around a courtyard: lawns, paths and five storeys of windows, all of it indoors.
 
 ## Wrong places
 
@@ -48,6 +48,10 @@ In some stretches, a dozen rooms or more at a time, the building has lost its pl
 smeared across a room, everything on the ceiling, everything the wrong size, a wall of one sign, or nothing finished. Your job is to find
 them (your map has a pencilled circle or arrow, and so does the camp's screen) and hold R in enough of their rooms to put signs up. Some
 floors in them will not hold you. Step off when it says so, or come out somewhere else.
+
+## Harbors
+
+The opposite of a wrong place: one warm, lit room where nothing starts and the rain does not get in. There is always one within a walk of the camp, and more the further you go; the notebook says roughly where the next one is. Hold R inside to secure it. After that, click the steel door in camp to open the **Harbors** page of the notebook and be sent there, or choose one to start from when you die. It only goes one way: you walk back. Something that is already after you can still follow you in. (`src/world/items/harbor.js` picks the rooms, `src/camp/harbors.js` does the rest. Friends share them.)
 
 ## Playing with friends
 
@@ -124,6 +128,8 @@ can find the marks, and what you became.
 three seconds of microphone, recorded only when something hurts you, kept in your browser. With friends and your microphone on, their games get the recording too. Otherwise the voice is made up.
 
 **Money.** The board at camp pays $1 for each room nobody else had handed in, $10 for closing off a wrong place, and $15 for stopping a bad patch of rain. Finished jobs pay everyone in the building; rooms pay whoever brings them in. Money and supplies survive you.
+
+**Points of interest.** The same board pays for pictures of things that should not be here: a creature $8 ($20 for the very big ones, $2 once they have seen it), a wrong place $6, rain indoors $5, a growth, a landmark or a harbor $4, a long drop $3, an old stain $2. Each place pays once. Looking through the camera, it says when it has one. Pictures you have not handed in are worth nothing if you die, though they stay in your notebook (`src/player/interest.js`).
 
 **Fans.** Look at the top of a standing fan and click to turn it on or off. Look at its stand to pick it up. It keeps running while you carry it.
 
